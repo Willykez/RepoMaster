@@ -89,6 +89,7 @@ data class ChangesUiState(
     val ahead: Int = 0,
     val behind: Int = 0,
     val statusLine: String = "",
+    val isError: Boolean = false,
     val isLoading: Boolean = true,
     val isWorking: Boolean = false,
     val message: String? = null,
@@ -333,7 +334,7 @@ class ChangesViewModel(app: Application) : AndroidViewModel(app) {
 
             openAndRefresh(repo)
             refreshCiStatus(repo)
-            _state.value = _state.value.copy(isWorking = false, message = failure ?: _state.value.message)
+            _state.value = _state.value.copy(isWorking = false, message = failure ?: _state.value.message, isError = failure != null || _state.value.isError)
         }
     }
 
@@ -398,7 +399,7 @@ class ChangesViewModel(app: Application) : AndroidViewModel(app) {
 
     /** For snackbar messages triggered purely from the UI layer (e.g. "Branch name copied"
      * after a clipboard action) that don't come from a git operation result. */
-    fun showTransientMessage(msg: String) { _state.value = _state.value.copy(message = msg) }
+    fun showTransientMessage(msg: String) { _state.value = _state.value.copy(message = msg, isError = false) }
 
     private fun authorName(): String = dev.graft.app.data.GitIdentityPrefs.currentName(appRef)
     private fun authorEmail(): String = dev.graft.app.data.GitIdentityPrefs.currentEmail(appRef)
@@ -466,8 +467,8 @@ class ChangesViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun err(msg: String) { _state.value = _state.value.copy(message = msg, isWorking = false) }
-    private fun ok(msg: String) { _state.value = _state.value.copy(message = msg) }
+    private fun err(msg: String) { _state.value = _state.value.copy(message = msg, isError = true, isWorking = false) }
+    private fun ok(msg: String) { _state.value = _state.value.copy(message = msg, isError = false) }
 
     // squash helper exposed from GitEngine
     private suspend fun GitEngine.squashLastN(git: Git, n: Int, msg: String, name: String, email: String): GitResult<String> {

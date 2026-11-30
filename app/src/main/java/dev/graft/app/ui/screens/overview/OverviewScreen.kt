@@ -23,6 +23,9 @@ import androidx.compose.material.icons.filled.MergeType
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.filled.Upload
+import dev.graft.app.ui.components.QuietNotice
 import dev.graft.app.ui.components.TransferProgressBar
 import dev.graft.app.transfer.statusLine
 import dev.graft.app.transfer.TransferTask
@@ -93,8 +96,6 @@ fun OverviewScreen(
     val transferManager = remember { (appContext as App).transferManager }
     val transfers by transferManager.tasks.collectAsState()
     val activeTransfer = transfers.firstOrNull { it.repoId == repoId && it.state.isActive }
-    val snack = remember { SnackbarHostState() }
-    LaunchedEffect(state.message) { state.message?.let { snack.showSnackbar(it); vm.dismissMessage() } }
 
     LaunchedEffect(repoId) { vm.load(repoId) }
 
@@ -115,7 +116,6 @@ fun OverviewScreen(
                 onBack = onBack,
             )
         },
-        snackbarHost = { SnackbarHost(snack) },
     ) { pad ->
         val repo = state.repo
         when {
@@ -133,6 +133,9 @@ fun OverviewScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    if (state.message != null) item(key = "notice") {
+                        QuietNotice(state.message, false, vm::dismissMessage)
+                    }
                     item(key = "status") {
                         StatusHero(
                             state = state,
@@ -178,19 +181,6 @@ fun OverviewScreen(
                         }
                     }
 
-                    item(key = "sync-header") { SectionHeader("Sync activity") }
-                    if (state.syncEvents.isEmpty()) {
-                        item(key = "sync-empty") {
-                            Text(
-                                "Background sync hasn't run for this repo yet. Enable it in Settings.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 4.dp),
-                            )
-                        }
-                    } else {
-                        items(state.syncEvents, key = { "s-" + it.id }) { event -> SyncEventRow(event) }
-                    }
                 }
             }
         }
@@ -265,39 +255,13 @@ private fun StatusHero(state: OverviewUiState, onReview: () -> Unit, onResolve: 
 private fun InfoCard(state: OverviewUiState, onOpenBranches: () -> Unit) {
     val repo = state.repo ?: return
     AppCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "Branch",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.width(72.dp),
-                )
-                BranchChip(state.branch.ifBlank { "—" }, onClick = onOpenBranches)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BranchChip(state.branch.ifBlank { "—" }, onClick = onOpenBranches)
+            listOf(repo.cloneUrl.ifBlank { "Local only (no remote)" }, repo.fullSavePath).forEach {
+                Text(it, style = MaterialTheme.code.small, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            InfoLine("Remote", repo.cloneUrl.ifBlank { "Local only (no remote)" })
-            InfoLine("Path", repo.fullSavePath)
-            InfoLine("Last sync", if (repo.lastSyncTime > 0) relativeTimeMillis(repo.lastSyncTime) else "Never", mono = false)
         }
-    }
-}
-
-@Composable
-private fun InfoLine(label: String, value: String, mono: Boolean = true) {
-    Row(verticalAlignment = Alignment.Top) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(72.dp),
-        )
-        Text(
-            value,
-            style = if (mono) MaterialTheme.code.small else MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
     }
 }
 
@@ -323,43 +287,6 @@ private fun CommitRow(commit: CommitInfo, onClick: () -> Unit) {
         }
     }
 }
-
-@Composable
-private fun SyncEventRow(event: SyncLogEntity) {
-    val git = MaterialTheme.gitColors
-    val scheme = MaterialTheme.colorScheme
-    val (icon: ImageVector, tint: Color) = when (event.status) {
-        SyncLogStatus.FAILED -> Icons.Filled.ErrorOutline to scheme.error
-        SyncLogStatus.NEW_COMMITS -> Icons.Filled.Download to scheme.secondary
-        SyncLogStatus.AUTO_COMMIT -> Icons.Filled.Edit to git.modified
-        SyncLogStatus.SUCCESS -> Icons.Filled.Sync to git.added
-        else -> Icons.Filled.CheckCircle to scheme.onSurfaceVariant
-    }
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(12.dp))
-        Text(
-            event.message,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(Modifier.width(8.dp))
-        Icon(Icons.Filled.Schedule, null, Modifier.size(12.dp), tint = scheme.onSurfaceVariant)
-        Spacer(Modifier.width(3.dp))
-        Text(
-            relativeTimeMillis(event.timestamp),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
-            color = scheme.onSurfaceVariant,
-        )
-    }
-}
-
 
 /**
  * Fetch / Pull / Push where you can see the state they act on. Whichever has something pending is
@@ -395,26 +322,29 @@ private fun SyncCard(
                 TransferProgressBar(active, Modifier.fillMaxWidth())
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = onFetch, modifier = Modifier.weight(1f)) { Text("Fetch") }
-                    if (state.behind > 0) {
-                        Button(onClick = onPull, modifier = Modifier.weight(1f)) { Text("Pull ↓${state.behind}") }
-                    } else {
-                        OutlinedButton(onClick = onPull, modifier = Modifier.weight(1f)) { Text("Pull") }
-                    }
-                    if (state.ahead > 0) {
-                        Button(
-                            onClick = onPush,
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.secondary,
-                                contentColor = MaterialTheme.colorScheme.onSecondary,
-                            ),
-                        ) { Text("Push ↑${state.ahead}") }
-                    } else {
-                        OutlinedButton(onClick = onPush, modifier = Modifier.weight(1f)) { Text("Push") }
-                    }
+                    ActionTile("Fetch", Icons.Filled.Sync, false, onFetch, Modifier.weight(1f))
+                    ActionTile(if (state.behind > 0) "Pull ${state.behind}" else "Pull", Icons.Filled.Download,
+                        state.behind > 0, onPull, Modifier.weight(1f))
+                    ActionTile(if (state.ahead > 0) "Push ${state.ahead}" else "Push", Icons.Filled.Upload,
+                        state.ahead > 0, onPush, Modifier.weight(1f))
                 }
             }
         }
     }
+}
+
+/** A large icon-over-label button; filled when there is something waiting for it. */
+@Composable
+private fun ActionTile(label: String, icon: ImageVector, highlight: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val content: @Composable () -> Unit = {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, null, Modifier.size(24.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(label, maxLines = 1)
+        }
+    }
+    val m = modifier.height(76.dp)
+    val shape = MaterialTheme.shapes.large
+    if (highlight) Button(onClick, m, shape = shape) { content() }
+    else FilledTonalButton(onClick, m, shape = shape) { content() }
 }

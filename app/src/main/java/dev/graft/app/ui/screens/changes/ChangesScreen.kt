@@ -36,6 +36,7 @@ import dev.graft.app.git.GitFileStatus
 import dev.graft.app.ui.components.AppCard
 import dev.graft.app.ui.components.ConfirmDialog
 import dev.graft.app.ui.components.RefreshBox
+import dev.graft.app.ui.components.QuietNotice
 import dev.graft.app.ui.components.SingleInputDialog
 import dev.graft.app.ui.screens.actions.StatusIcon
 import dev.graft.app.ui.screens.actions.statusColor
@@ -52,7 +53,6 @@ fun ChangesScreen(
     vm: ChangesViewModel = viewModel(),
 ) {
     val state by vm.uiState.collectAsState()
-    val snack = remember { SnackbarHostState() }
     val clipboard = LocalClipboardManager.current
     var showMenu by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
@@ -65,25 +65,6 @@ fun ChangesScreen(
     var fileToDiscard by remember { mutableStateOf<GitFileEntry?>(null) }
 
     LaunchedEffect(repoId) { vm.load(repoId) }
-    LaunchedEffect(state.message) {
-        state.message?.let { snack.showSnackbar(it); vm.dismissMessage() }
-    }
-    // Auto-prompt after push: only meaningful for repos we actually track CI for (a
-    // GitHub remote with a token attached) — skips the tick's initial value of 0 so this
-    // doesn't fire on first composition/screen open, only on an actual push completing.
-    var lastPushTick by remember { mutableStateOf(0) }
-    LaunchedEffect(state.pushSuccessTick) {
-        val tick = state.pushSuccessTick
-        if (tick > 0 && tick != lastPushTick) {
-            lastPushTick = tick
-            if (state.ciApplicable) {
-                val result = snack.showSnackbar("Pushed — checking CI…", actionLabel = "View")
-                if (result == SnackbarResult.ActionPerformed) onOpenActions()
-            } else {
-                snack.showSnackbar("Pushed")
-            }
-        }
-    }
 
     Scaffold(
         topBar = {
@@ -147,7 +128,6 @@ fun ChangesScreen(
                 )
             )
         },
-        snackbarHost = { SnackbarHost(snack) { d -> Snackbar(d) } },
     ) { pad ->
         RefreshBox(
             refreshing = state.isLoading,
@@ -155,6 +135,7 @@ fun ChangesScreen(
             modifier = Modifier.fillMaxSize().padding(pad),
         ) {
         Column(Modifier.fillMaxSize()) {
+            QuietNotice(state.message, state.isError, vm::dismissMessage)
 
             AnimatedVisibility(
                 visible = state.hasConflicts,
@@ -206,21 +187,27 @@ fun ChangesScreen(
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
+                } else if (state.staged.isEmpty() && state.unstaged.isEmpty()) {
+                    // Scrollable so pull-to-refresh still works on the empty state.
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(Icons.Filled.CheckCircle, null, Modifier.size(56.dp), tint = MaterialTheme.gitColors.added)
+                        Text("All changes committed", style = MaterialTheme.typography.titleMedium)
+                        if (state.ahead > 0) Button(onClick = vm::push, enabled = !state.isWorking) {
+                            Text(if (state.isWorking) "Working…" else "Push ${state.ahead} commit(s)")
+                        }
+                    }
                 } else {
                     LazyColumn(
                         Modifier.weight(1f),
                         contentPadding = PaddingValues(12.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        // Staged
-                        item {
-                            SectionRow("Staged (${state.staged.size})",
-                                action = if (state.staged.isNotEmpty()) "Unstage all" else null,
-                                onAction = { vm.unstageAll() })
-                        }
-                        if (state.staged.isEmpty()) {
-                            item { PlaceholderRow("Nothing staged") }
-                        } else {
+                        if (state.staged.isNotEmpty()) {
+                            item { SectionRow("Ready to commit (${state.staged.size})", "Unstage all") { vm.unstageAll() } }
                             items(state.staged, key = { "s:" + it.path }) { e ->
                                 FileRow(e, staged = true,
                                     onToggle = { vm.unstageFile(e) },
@@ -228,16 +215,8 @@ fun ChangesScreen(
                                     onDiff = { onOpenDiff(e.path, true) })
                             }
                         }
-                        item { Spacer(Modifier.height(4.dp)) }
-                        // Unstaged
-                        item {
-                            SectionRow("Changes (${state.unstaged.size})",
-                                action = if (state.unstaged.isNotEmpty()) "Stage all" else null,
-                                onAction = { vm.stageAll() })
-                        }
-                        if (state.unstaged.isEmpty()) {
-                            item { PlaceholderRow("Working tree clean") }
-                        } else {
+                        if (state.unstaged.isNotEmpty()) {
+                            item { SectionRow("Not staged (${state.unstaged.size}) · tap to stage", "Stage all") { vm.stageAll() } }
                             items(state.unstaged, key = { "u:" + it.path }) { e ->
                                 FileRow(e, staged = false,
                                     onToggle = { vm.stageFile(e) },
@@ -249,13 +228,13 @@ fun ChangesScreen(
                 }
 
                 // Commit bar
-                CommitBar(
+                if (state.staged.isNotEmpty() || state.unstaged.isNotEmpty()) CommitBar(
                     message = state.commitMessage,
                     onMessageChanged = vm::onCommitMessageChanged,
                     isWorking = state.isWorking,
                     hasChanges = state.staged.isNotEmpty() || state.unstaged.isNotEmpty(),
                     onCommit = vm::commit,
-                    onPush = vm::push,
+                    hasStaged = state.staged.isNotEmpty(),
                     onGenerate = vm::generateCommitMessage,
                     onStageCommitPush = vm::stageCommitAndPush,
                     recentMessages = state.recentMessages,
@@ -655,7 +634,7 @@ private val PROTECTED_BRANCH_NAMES = setOf("main", "master")
 private fun CommitBar(
     message: String, onMessageChanged: (String) -> Unit,
     isWorking: Boolean, hasChanges: Boolean,
-    onCommit: () -> Unit, onPush: () -> Unit,
+    onCommit: () -> Unit, hasStaged: Boolean,
     onGenerate: () -> Unit, onStageCommitPush: () -> Unit,
     recentMessages: List<String>, onPickRecent: (String) -> Unit,
     template: dev.graft.app.data.CommitPrefs.Template,
@@ -712,7 +691,7 @@ private fun CommitBar(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                minLines = 2, maxLines = 4,
+                minLines = 1, maxLines = 4,
             )
             val firstLineLength = message.substringBefore('\n').length
             if (firstLineLength > 72) {
@@ -799,37 +778,16 @@ private fun CommitBar(
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onPush, modifier = Modifier.weight(1f), enabled = !isWorking) {
-                    Icon(Icons.Filled.Upload, null, Modifier.size(16.dp))
+                Button(onClick = onCommit, modifier = Modifier.weight(1f),
+                    enabled = !isWorking && hasStaged && message.isNotBlank()) {
+                    Icon(Icons.Filled.Check, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Push")
+                    Text("Commit")
                 }
-                Button(onClick = onCommit, modifier = Modifier.weight(1f), enabled = !isWorking) {
-                    if (isWorking) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                    else { Icon(Icons.Filled.Check, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Commit") }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            // The "just ship it" shortcut — stages everything, commits with whatever's in
-            // the box above, pushes. Kept visually distinct (full-width, tonal emerald)
-            // from Push/Commit above so it doesn't get tapped by reflex when only a partial
-            // stage+commit was actually intended.
-            Button(
-                onClick = onStageCommitPush,
-                enabled = !isWorking && hasChanges,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.gitColors.addedContainer,
-                    contentColor = MaterialTheme.gitColors.added,
-                    disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                ),
-            ) {
-                if (isWorking) {
-                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.gitColors.added)
-                } else {
-                    Icon(Icons.Filled.Bolt, null, Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Stage All + Commit + Push")
+                FilledTonalButton(onClick = onStageCommitPush, modifier = Modifier.weight(1f),
+                    enabled = !isWorking && hasChanges) {
+                    if (isWorking) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    else Text("Commit all + Push", maxLines = 1)
                 }
             }
         }
