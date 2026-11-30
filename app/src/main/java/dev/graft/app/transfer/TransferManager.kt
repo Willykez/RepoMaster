@@ -135,6 +135,13 @@ class TransferManager(
         ensureService()
         val job = scope.async<GitResult<*>> { runTask(id, spec, control) }
         control.job = job
+        // A task cancelled before its coroutine was first dispatched never enters runTask, so the
+        // catch there can't mark it. Without this it would stay "Waiting" forever.
+        job.invokeOnCompletion { cause ->
+            if (cause is CancellationException && _tasks.value.any { it.id == id && it.state.isActive }) {
+                finish(id, spec, TransferState.CANCELLED, "Cancelled")
+            }
+        }
         return job
     }
 
