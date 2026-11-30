@@ -1,125 +1,224 @@
-# Repo Master
+# RepoMaster
 
-A full Git client for Android — clone, stage, commit, push, resolve conflicts,
-and edit files, all from your phone. Built with Jetpack Compose, JGit, and a
-dark "command center" design system.
+**Your Git repositories, in your pocket.**
 
-<p>
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Android-3ddc84?logo=android&logoColor=white">
-  <img alt="Min SDK" src="https://img.shields.io/badge/minSdk-24-blue">
-  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff?logo=kotlin&logoColor=white">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey">
-</p>
+RepoMaster is a Git client for Android with GitHub tools built in. Clone a project, edit code, review changes, commit, push and check your builds, all from your phone.
+
+Built with **Kotlin**, **Jetpack Compose** and **JGit**.
+
+---
+
+## Why RepoMaster?
+
+- **Real Git on your device.** Cloned repositories live on your phone, so you can edit and commit offline.
+- **Look before you clone.** Browse a GitHub repository's code, README and releases online.
+- **The whole workflow in one app.** Go from a code change to a pushed commit and a downloaded APK.
+- **Comfortable to use.** A dark-first design with true black surfaces and a floating bottom bar.
+
+## See it in action
+
+<!-- To add your screenshots: replace the images in docs/screenshots/ and keep the same file names. -->
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/01-repos.png" alt="Your repositories screen" width="260"><br><b>Your repositories</b><br>Add, search, sort and sync projects</td>
+    <td align="center" width="50%"><img src="docs/screenshots/02-browser.png" alt="Browse on GitHub screen" width="260"><br><b>Browse on GitHub</b><br>Read code, README and releases without cloning</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/03-overview.png" alt="Repository overview screen" width="260"><br><b>Repository overview</b><br>Check status, then fetch, pull or push</td>
+    <td align="center" width="50%"><img src="docs/screenshots/04-changes.png" alt="Commit changes screen" width="260"><br><b>Commit changes</b><br>Stage files, write a message and push</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/05-diff.png" alt="Review differences screen" width="260"><br><b>Review differences</b><br>Compare edits in Unified or Split view</td>
+    <td align="center" width="50%"><img src="docs/screenshots/06-editor.png" alt="Code editor screen" width="260"><br><b>Code editor</b><br>Edit files with syntax highlighting</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/07-console.png" alt="Console screen" width="260"><br><b>Console</b><br>Run Git, shell and cloud commands</td>
+    <td align="center" width="50%"><img src="docs/screenshots/08-actions.png" alt="Builds and APKs screen" width="260"><br><b>Builds and APKs</b><br>Follow workflow runs and install APKs</td>
+  </tr>
+</table>
+
+---
+
+## What can you do?
+
+| I want to… | Go to |
+|---|---|
+| Add a project | **Repos → Add repo** |
+| Explore GitHub | **Discover** |
+| Edit code | Open a repo → **Files** |
+| Commit and push | Open a repo → **Changes** |
+| See past work | Open a repo → **History** |
+| Manage branches, tags and stashes | Open a repo → **Tools** |
+| Check builds | **Tools → Actions** |
+| Type Git commands | **Tools → Console** |
+
+---
 
 ## Features
 
-- **Repo management** — clone over HTTPS, browse your repos, see uncommitted-change counts at a glance
-- **Stage & commit** — swipe to stage/discard, commit with a message, push in one tap
-- **Sync** — fetch, pull (merge or rebase), push, and combined sync, including force variants when you need them
-- **Conflict resolution** — pick "ours"/"theirs" per file, or jump into the built-in editor to resolve by hand
-- **History** — commit log, cherry-pick, amend, squash
-- **Branches, tags & remotes** — full CRUD on all three
-- **File explorer & editor** — browse the working tree and edit text files directly
-- **Blame view** — see who changed each line and when
-- **.gitignore editor** — with quick-insert templates for common stacks
-- **Discover** — search public GitHub repos and clone straight from search results
-- **Credentials** — store personal access tokens per-remote, encrypted at rest via Android Keystore
-- **Background sync** — optional scheduled fetch/pull so repos stay current without opening the app
-- **Adaptive light & dark themes** — a dark "cockpit" look by default, with a full light theme for accessibility/system preference
+### Your repositories
 
-## Screenshots
+- Clone from a URL, or create a new local repository with an optional README and first commit
+- Pick a branch, or download only the latest commit for a smaller clone
+- Search your list and sort by recent activity, name or number of changes
+- Pin favourite repositories to the top
+- **Fetch all**, or **Pull all** clean repositories at once
+- Open a repository in the browser or copy its clone URL
+- Remove a repository from the app, delete its local files, or delete it on GitHub
 
-*(Add screenshots or a screen recording here — drop images in a `/docs` or
-`/screenshots` folder and reference them, e.g. `![Home](docs/home.png)`.)*
+### Discover and browse GitHub
 
-## Tech stack
+- Search GitHub repositories, or list your own
+- Tap a repository card to browse it **without cloning**:
+  - **Code:** folders and text files with line numbers
+  - **README:** formatted Markdown
+  - **Releases:** the 20 most recent
+- Star or unstar a repository
+- Clone it with one tap
+- Create a public or private repository on GitHub
+- Delete your own repositories from GitHub
 
-| Layer | Choice |
+### Overview
+
+- See the current branch, remote and local path
+- Check uncommitted changes and how far you are ahead or behind
+- Fetch, pull or push with live progress
+- Review recent commits and background sync activity
+
+### Changes and commits
+
+- Stage and unstage files, one by one or all together
+- Read the diff before you commit, or discard unwanted changes
+- Get a suggested commit message based on your changes
+- Set a commit template with a prefix, scope and footer
+- Commit, amend the last commit, or **Stage All + Commit + Push**
+- Cherry-pick a commit
+- Force pull, force push or hard reset, each behind a confirmation
+
+### History, diffs and blame
+
+- Browse the commit history and copy commit IDs
+- View diffs in **Unified** or **Split** (side-by-side) mode
+- Wrap long lines, collapse files and copy the full diff
+- Use **Blame** to see who last changed each line
+
+### Branches, tags, stashes and remotes
+
+- Create, switch, rename, merge and delete branches
+- Create lightweight or annotated tags, and delete them
+- Stash unfinished work, then apply or drop it
+- Add, edit and remove remotes
+
+### Conflict resolution
+
+- Choose **Use Ours** or **Use Theirs**, or edit the file yourself
+- Mark files as resolved, then continue or abort the merge
+
+### Files and code editor
+
+- Browse a file tree with hidden files and compact folders
+- Create, import, rename and delete files and folders
+- Find files by name, or search file contents in one or all repositories
+- Edit with syntax highlighting for Kotlin, Java, JavaScript and other C-style languages, Python, XML/HTML, JSON, YAML, Markdown, shell and properties files
+- Find and replace, go to line, duplicate, indent and toggle comments
+- Adjust word wrap, line numbers and text size
+- Preview Markdown
+- **Save, commit & push** straight from the editor
+- Edit `.gitignore` patterns
+
+### Console
+
+One prompt for your commands:
+
+- **Git commands** such as `status`, `log`, `diff`, `rebase`, `cherry-pick`, `reflog` and `stash`
+- **Basic shell commands** available on your device, such as `ls`, `grep` and `find`
+- **Cloud commands** such as `npm test` or `cargo fmt --all`, run on GitHub Actions
+- **Release drafts:** type `release` to prepare a tag message from commits since your last tag
+
+To set up cloud commands, type `cloud setup`, then commit and push the new workflow to your default branch. Cloud runs use your GitHub Actions minutes and only see **pushed** work. Commands that change files can commit and push those changes; use `cloud --no-commit <command>` to check only.
+
+### GitHub Actions, pull requests and APKs
+
+- View workflow runs, jobs and logs
+- Re-run all or failed jobs, or cancel a run
+- Add ready-made workflows: remote runner, Rust CI, Android CI, Android release, lint check and pull request verification
+- View open, merged and closed pull requests, and open them on GitHub
+- Download APKs from builds, install them and manage your downloads
+
+### Transfers and background sync
+
+- Follow clone, pull, fetch and push progress
+- Cancel running transfers or retry failed ones
+- Get notified when transfers finish
+- Schedule background fetching, from every 15 minutes (Android may delay it)
+- Optionally **auto-commit and push** selected repositories
+
+> **Note:** Auto-commit stages every change in a selected repository. Enable it only where that is what you want.
+
+### Make it yours
+
+- System, light or dark theme
+- Color palettes, custom hex colors and wallpaper-based color on Android 12+
+- Three editor text sizes
+- Your own Git name and email
+- App storage or a public folder for new clones
+
+---
+
+## Get started
+
+1. **Install** RepoMaster on Android 7.0 or newer.
+2. **Set your Git identity** in **Settings → Git identity**.
+3. **Add a credential** in **Settings → Credentials**, using your GitHub username and a Personal Access Token.
+4. **Add a repository** from **Repos** or **Discover**.
+5. **Edit, commit and push.**
+
+Public repositories can be cloned without a credential.
+
+### Token permissions
+
+Grant only what you need. For a classic GitHub token:
+
+| Scope | Used for |
 |---|---|
-| UI | Jetpack Compose + Material 3 |
-| Git engine | [JGit](https://www.eclipse.org/jgit/) |
-| Persistence | Room |
-| Background work | WorkManager |
-| Async | Kotlin Coroutines + Flow |
-| Navigation | Jetpack Navigation Compose |
+| `repo` | Private repositories, pushing and repository tools |
+| `workflow` | Adding or changing workflows, and cloud commands |
+| `delete_repo` | Deleting repositories on GitHub |
 
-## Getting started
+Saved tokens are encrypted with a key held in the Android Keystore.
 
-### Requirements
-- Android Studio (Koala or newer recommended)
-- JDK 17
-- Android SDK 34
-
-### Build locally
-```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
-```
-Open the project in Android Studio and let it sync — Android Studio
-regenerates the Gradle wrapper jar automatically. Then **Run ▶** on a device
-or emulator (min SDK 24 / Android 7.0+).
-
-### Build from the command line
-```bash
-gradle assembleDebug
-```
-> This project intentionally doesn't check in the binary
-> `gradle-wrapper.jar`. Android Studio regenerates it on sync; from a plain
-> shell, install Gradle 8.9 yourself and call `gradle` directly (see
-> `.github/workflows/build.yml` for the exact setup used in CI).
-
-## CI/CD
-
-One workflow (`build.yml`), two jobs, so a push shows up as a single run
-with both jobs under it in the Actions tab:
-- **`build-debug`** — runs on every push/PR: a fast debug build to catch
-  compile errors early.
-- **`build-release`** — only does real work on a `v*` tag push (or manually
-  via **Run workflow**); on an ordinary branch push/PR it still appears in
-  the run, just marked Skipped. Builds a signed, shrunk release APK and
-  attaches it to a GitHub Release. Each run signs with a freshly generated
-  throwaway keystore — great for installing on your own device(s), but
-  **not** suitable for Play Store updates (which require a stable signing
-  key across releases). To use a persistent key instead, generate one
-  yourself, base64-encode it into a repo secret, and swap the "Configure
-  release keystore" step in `build.yml` for one that decodes the secret.
-
-## Permissions
+### App permissions
 
 | Permission | Why |
 |---|---|
-| `INTERNET` / `ACCESS_NETWORK_STATE` | Clone, fetch, push, pull over the network |
-| All-files access (Android 11+) / `WRITE_EXTERNAL_STORAGE` (Android 10-) | Repos are stored in a **public** folder (`/storage/emulated/0/RepoMaster/repos`) instead of the app's private sandbox, so any file manager, other app, or PC-over-USB can reach your files directly |
+| Internet and network state | Reach GitHub and your Git remotes |
+| Notifications and foreground service | Show and continue transfers |
+| Storage / All files access | Only needed for public folder storage |
+| Install unknown apps | Install APKs you download from your builds |
 
-## Project structure
+Install APKs only from repositories you trust.
 
+---
+
+## Build from source
+
+**With GitHub Actions:** push the project to GitHub, open **Actions → Build**, and download `graft-debug-apk` after a successful run.
+
+**With Android Studio:** open the project in a version that supports Android Gradle Plugin 9.1, using JDK 17 or newer. If `debug.keystore` is missing, create it in the project root:
+
+```bash
+keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
+  -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+  -dname "CN=Android Debug"
 ```
-app/src/main/java/com/willykez/repomaster/
-├── data/            # Room entities/DAOs, repositories, encrypted credential storage
-├── git/             # JGit wrapper — clone/fetch/pull/push/commit/etc.
-├── sync/            # WorkManager background sync
-├── navigation/      # Nav graph (AppNav.kt)
-└── ui/
-    ├── components/  # Shared design-system pieces (GlassCard, etc.)
-    ├── theme/       # Color/Theme/Type — light & dark schemes
-    └── screens/     # One package per screen (repolist, changes, explorer, editor, …)
-```
 
-## Design system
+Then run the `app` configuration.
 
-The app uses a shared `GlassCard` component (a translucent card with a
-hairline border and an optional status-accent bar) across repo, file, and
-credential rows, and a two-color accent system: **command blue** for
-navigation/primary actions, **gold** reserved specifically for commit/push —
-so gold always signals "this touches the remote." Everything is driven off
-`MaterialTheme.colorScheme`, so it adapts correctly between dark ("cockpit")
-and light mode.
+---
 
-## Contributing
+## Credits
 
-Issues and PRs welcome. If you're proposing a UI change, a before/after
-screenshot or short screen recording speeds up review a lot.
+RepoMaster is built on **Graft**. Its black theme, floating navigation and online browsing are inspired by OctoGit by akosdevhu.
 
-## License
-
-MIT — see [LICENSE](LICENSE) (add one if it isn't already in the repo).
+RepoMaster is not affiliated with or endorsed by GitHub.

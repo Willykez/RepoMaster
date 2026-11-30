@@ -1,316 +1,126 @@
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
-    id("com.google.devtools.ksp")
+  alias(libs.plugins.android.application)
+  alias(libs.plugins.kotlin.compose)
+  alias(libs.plugins.google.devtools.ksp)
 }
 
 android {
+  namespace = "dev.graft.app"
+  compileSdk { version = release(36) { minorApiLevel = 1 } }
 
-    namespace = "com.willykez.repomaster"
+  defaultConfig {
+    applicationId = "com.repomaster.app"
+    minSdk = 24
+    targetSdk = 36
+    versionCode = 2
+    versionName = "2.0"
+  }
 
-    compileSdk = 36
-
-    lint {
-         checkReleaseBuilds = false
-         abortOnError = false
+  // Do not remove or modify these signingConfigs. They are necessary for building, installing,
+  // and updating Android apps in AI Studio.
+  signingConfigs {
+    create("release") {
+      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
+      storeFile = file(keystorePath)
+      storePassword = System.getenv("STORE_PASSWORD")
+      keyAlias = "upload"
+      keyPassword = System.getenv("KEY_PASSWORD")
     }
-
-
-    defaultConfig {
-
-        applicationId = "com.willykez.repomaster"
-
-        minSdk = 24
-
-        targetSdk = 36
-
-        versionCode = 1
-
-        versionName = "1.0.0"
-
-        multiDexEnabled = true
+    create("debugConfig") {
+      storeFile = file("${rootDir}/debug.keystore")
+      storePassword = "android"
+      keyAlias = "androiddebugkey"
+      keyPassword = "android"
     }
+  }
 
-
-    // -------------------------------------------------------
-    // Release signing
-    //
-    // Supplied by GitHub Actions:
-    //
-    // REPOMASTER_RELEASE_STORE_FILE
-    // REPOMASTER_RELEASE_STORE_PASSWORD
-    // REPOMASTER_RELEASE_KEY_ALIAS
-    // REPOMASTER_RELEASE_KEY_PASSWORD
-    // -------------------------------------------------------
-
-    val releaseStoreFile =
-        findProperty("REPOMASTER_RELEASE_STORE_FILE") as String?
-
-    val releaseStorePassword =
-        findProperty("REPOMASTER_RELEASE_STORE_PASSWORD") as String?
-
-    val releaseKeyAlias =
-        findProperty("REPOMASTER_RELEASE_KEY_ALIAS") as String?
-
-    val releaseKeyPassword =
-        findProperty("REPOMASTER_RELEASE_KEY_PASSWORD") as String?
-
-
-    val hasReleaseSigning =
-        !releaseStoreFile.isNullOrBlank() &&
-        !releaseStorePassword.isNullOrBlank() &&
-        !releaseKeyAlias.isNullOrBlank() &&
-        !releaseKeyPassword.isNullOrBlank()
-
-
-    signingConfigs {
-
-        if (hasReleaseSigning) {
-
-            create("release") {
-
-                storeFile = file(releaseStoreFile!!)
-
-                storePassword = releaseStorePassword
-
-                keyAlias = releaseKeyAlias
-
-                keyPassword = releaseKeyPassword
-            }
-        }
+  buildTypes {
+    release {
+      isCrunchPngs = false
+      // R8 is off by default (as in the AI Studio template). proguard-rules.pro already carries
+      // the keep-rules JGit/Room/Keystore need, so flipping these two flags on is safe once
+      // you've smoke-tested a release build on a device.
+      isMinifyEnabled = false
+      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
+      // AI Studio.
+      signingConfig = signingConfigs.getByName("release")
     }
-
-
-
-    buildTypes {
-
-        release {
-
-            // Never use debug signing for release.
-            if (hasReleaseSigning) {
-
-                signingConfig =
-                    signingConfigs.getByName("release")
-            }
-
-
-            isMinifyEnabled = true
-
-            isShrinkResources = true
-
-
-            proguardFiles(
-                getDefaultProguardFile(
-                    "proguard-android-optimize.txt"
-                ),
-                "proguard-rules.pro"
-            )
-        }
+    debug {
+      // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
+      // AI Studio.
+      signingConfig = signingConfigs.getByName("debugConfig")
     }
-
-
-
-    compileOptions {
-
-        sourceCompatibility =
-            JavaVersion.VERSION_17
-
-        targetCompatibility =
-            JavaVersion.VERSION_17
-
-        isCoreLibraryDesugaringEnabled = true
+  }
+  compileOptions {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+    // JGit leans on java.time (API 26+). Desugaring keeps minSdk 24 devices from crashing.
+    isCoreLibraryDesugaringEnabled = true
+  }
+  buildFeatures {
+    compose = true
+    buildConfig = true
+  }
+  lint {
+    abortOnError = false
+    checkReleaseBuilds = false
+  }
+  packaging {
+    resources {
+      // JGit and its transitive deps ship overlapping metadata files; none are needed at runtime.
+      excludes += listOf(
+        "META-INF/DEPENDENCIES",
+        "META-INF/LICENSE",
+        "META-INF/LICENSE.txt",
+        "META-INF/license.txt",
+        "META-INF/NOTICE",
+        "META-INF/NOTICE.txt",
+        "META-INF/notice.txt",
+        "META-INF/INDEX.LIST",
+        "META-INF/eclipse.inf",
+        "about.html",
+        "about_files/**",
+        "plugin.properties",
+      )
     }
-
-
-
-    kotlinOptions {
-
-        jvmTarget = "17"
-    }
-
-
-
-    buildFeatures {
-
-        compose = true
-    }
-
-
-
-    packaging {
-
-        resources {
-
-            excludes += listOf(
-
-                "META-INF/DEPENDENCIES",
-
-                "META-INF/LICENSE",
-
-                "META-INF/LICENSE.txt",
-
-                "META-INF/license.txt",
-
-                "META-INF/NOTICE",
-
-                "META-INF/NOTICE.txt",
-
-                "META-INF/notice.txt",
-
-                "META-INF/*.kotlin_module",
-
-                "META-INF/INDEX.LIST",
-
-                "META-INF/eclipse.inf",
-
-                "about.html",
-
-                "about_files/**",
-
-                "plugin.properties"
-            )
-        }
-    }
+  }
+  testOptions { unitTests { isReturnDefaultValues = true } }
+  dependenciesInfo {
+    includeInApk = false
+    includeInBundle = true
+  }
 }
 
-
-
 dependencies {
+  "coreLibraryDesugaring"(libs.desugar.jdk.libs)
 
+  implementation(platform(libs.androidx.compose.bom))
+  implementation(libs.androidx.activity.compose)
+  implementation(libs.androidx.compose.material.icons.core)
+  implementation(libs.androidx.compose.material.icons.extended)
+  implementation(libs.androidx.compose.material3)
+  implementation(libs.androidx.compose.ui)
+  implementation(libs.androidx.compose.ui.graphics)
+  implementation(libs.androidx.compose.ui.tooling.preview)
+  implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.documentfile)
+  implementation(libs.androidx.lifecycle.runtime.compose)
+  implementation(libs.androidx.lifecycle.runtime.ktx)
+  implementation(libs.androidx.lifecycle.viewmodel.compose)
+  implementation(libs.androidx.navigation.compose)
+  implementation(libs.androidx.room.ktx)
+  implementation(libs.androidx.room.runtime)
+  implementation(libs.androidx.work.runtime.ktx)
+  implementation(libs.kotlinx.coroutines.android)
+  implementation(libs.kotlinx.coroutines.core)
+  implementation(libs.jgit) {
+    // JSch is pulled in transitively on some JGit builds; this app only speaks HTTPS.
+    exclude(group = "com.jcraft", module = "jsch")
+  }
 
-    coreLibraryDesugaring(
-        "com.android.tools:desugar_jdk_libs:2.1.5"
-    )
-
-
-    val composeBom =
-        platform(
-            "androidx.compose:compose-bom:2026.06.00"
-        )
-
-
-    implementation(composeBom)
-
-
-    implementation(
-        "androidx.compose.ui:ui"
-    )
-
-    implementation(
-        "androidx.compose.ui:ui-tooling-preview"
-    )
-
-    implementation(
-        "androidx.compose.material3:material3"
-    )
-
-    implementation(
-        "androidx.compose.material:material-icons-extended"
-    )
-
-
-    implementation(
-        "androidx.compose.material:material"
-    )
-
-
-    debugImplementation(
-        "androidx.compose.ui:ui-tooling"
-    )
-
-
-    // Activity + Navigation
-
-    implementation(
-        "androidx.activity:activity-compose:1.9.0"
-    )
-
-    implementation(
-        "androidx.navigation:navigation-compose:2.9.2"
-    )
-
-
-    // Lifecycle
-
-    implementation(
-        "androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2"
-    )
-
-    implementation(
-        "androidx.lifecycle:lifecycle-runtime-ktx:2.8.2"
-    )
-
-    implementation(
-        "androidx.lifecycle:lifecycle-runtime-compose:2.8.2"
-    )
-
-
-    // Room
-
-    val roomVersion = "2.6.1"
-
-    implementation(
-        "androidx.room:room-runtime:$roomVersion"
-    )
-
-    implementation(
-        "androidx.room:room-ktx:$roomVersion"
-    )
-
-    ksp(
-        "androidx.room:room-compiler:$roomVersion"
-    )
-
-
-    // DocumentFile
-
-    implementation(
-        "androidx.documentfile:documentfile:1.0.1"
-    )
-
-
-    // WorkManager
-
-    implementation(
-        "androidx.work:work-runtime-ktx:2.9.0"
-    )
-
-
-    // (Token encryption uses raw AndroidKeyStore/Cipher directly — see TokenCrypto.kt —
-    // so no dependency on androidx.security:security-crypto is needed here.)
-
-
-    // Coroutines
-
-    implementation(
-        "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1"
-    )
-
-
-    // Multidex
-
-    implementation(
-        "androidx.multidex:multidex:2.0.1"
-    )
-
-
-    // Core
-
-    implementation(
-        "androidx.core:core-ktx:1.13.1"
-    )
-
-
-    // JGit
-
-    implementation(
-        "org.eclipse.jgit:org.eclipse.jgit:6.7.0.202309050840-r"
-    ) {
-
-        exclude(
-            group = "com.jcraft",
-            module = "jsch"
-        )
-    }
+  testImplementation(libs.junit)
+  testImplementation(libs.kotlinx.coroutines.test)
+  debugImplementation(libs.androidx.compose.ui.tooling)
+  "ksp"(libs.androidx.room.compiler)
 }

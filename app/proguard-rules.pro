@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# Alpha Clone ProGuard / R8 rules
+# Graft ProGuard / R8 rules
 # ------------------------------------------------------------------
 # These only take effect on release builds (isMinifyEnabled = true).
 # Debug builds are never shrunk, so day-to-day development is unaffected.
@@ -19,12 +19,8 @@
 # and referenced via generated implementations; keep entities and DAOs
 # intact so those generated classes still line up.
 #
-# NOTE: these paths were wrong before this pass (missing the app's actual
-# package segment entirely, so they never matched any real class) — R8
-# would have been free to strip Room's entities/DAOs/TokenCrypto on any
-# release build, a latent bug that a debug build would never surface.
--keep class com.willykez.repomaster.data.db.entity.** { *; }
--keep interface com.willykez.repomaster.data.db.dao.** { *; }
+-keep class dev.graft.app.data.db.entity.** { *; }
+-keep interface dev.graft.app.data.db.dao.** { *; }
 -keep class * extends androidx.room.RoomDatabase
 -dontwarn androidx.room.paging.**
 
@@ -50,7 +46,7 @@
 # TokenCrypto uses javax.crypto + Android Keystore reflectively in some
 # OEM implementations.
 -dontwarn javax.crypto.**
--keep class com.willykez.repomaster.data.repository.TokenCrypto { *; }
+-keep class dev.graft.app.data.repository.TokenCrypto { *; }
 
 # --- Core library desugaring (java.time, ConcurrentHashMap, etc. on older API levels) ---
 # The desugar_jdk_libs artifact ships its own bundled keep rules for its internal j$.util.*

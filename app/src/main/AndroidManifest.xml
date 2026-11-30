@@ -7,16 +7,12 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!--
-        Repos now live in a PUBLIC folder (/storage/emulated/0/.RepoMaster/repos)
-        instead of this app's private Android/data folder, so any file
-        manager, other app, or PC-over-USB can reach the files. See
-        data/PublicStorage.kt for the full reasoning.
-
-        On Android 11+ (API 30+), reading/writing arbitrary public folders
-        needs the "All files access" special permission — granted manually
-        in system Settings, not a normal runtime popup.
-        On Android 10 and below, the classic WRITE_EXTERNAL_STORAGE runtime
-        permission is enough.
+        Storage. By default repos live in the app's own external files folder, which needs no
+        permission at all. The three permissions below only matter if the person opts into the
+        PUBLIC folder (/storage/emulated/0/.Graft) in Settings - see data/RepoStorage.kt.
+        On Android 11+ that needs the "All files access" special permission, granted by hand in
+        system Settings (there is no runtime popup for it); on Android 10 and below the classic
+        WRITE_EXTERNAL_STORAGE permission is enough.
     -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
@@ -45,6 +41,14 @@
     -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!--
+        Transfers (clone / pull / push) run in a foreground service so they keep going - with a
+        progress notification - when the app is backgrounded. Android 14+ requires the specific
+        foreground-service type permission as well. See transfer/TransferService.kt.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -52,7 +56,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.RepoMaster"
+        android:theme="@style/Theme.Graft"
         android:networkSecurityConfig="@xml/network_security_config"
         android:enableOnBackInvokedCallback="true">
 
@@ -60,34 +64,40 @@
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.RepoMaster">
+            android:theme="@style/Theme.Graft">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
             <!--
-                repomaster:// deep links — jump straight into a specific repo or its
+                graft:// deep links — jump straight into a specific repo or its
                 Actions screen instead of always landing on the repo list. Used by
                 sync/SyncNotifier.kt so tapping a notification opens the exact repo
                 it's about, and available for anything else that wants to link
                 directly into the app (a share, a shortcut, adb, etc.).
-                Scoped to just the two nav destinations that are self-contained by
-                repoId already (Explorer, Actions) — see navigation/AppNav.kt.
+                graft://repo/{id} opens that repo's Overview; .../actions opens its
+                Actions screen - see ui/navigation/AppNavHost.kt.
             -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="repomaster" android:host="repo" />
+                <data android:scheme="graft" android:host="repo" />
+                <data android:scheme="graft" android:host="transfers" />
             </intent-filter>
         </activity>
 
+        <!-- Keeps transfers alive in the background; see transfer/TransferService.kt -->
+        <service
+            android:name=".transfer.TransferService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <!--
-            Scoped only to ".RepoMaster/apk-downloads/" (see
-            res/xml/file_paths.xml and data/PublicStorage.apkDownloadsDir /
-            data/ApkInstaller.kt) — not all of shared storage — so a
-            content:// grant handed to the system installer can't be used
+            Scoped only to the apk-downloads folders (see res/xml/file_paths.xml and
+            data/RepoStorage.apkDownloadsDir / data/ApkInstaller.kt) - not all of shared
+            storage - so a content:// grant handed to the system installer can't be used
             to reach anything else on the device.
         -->
         <provider
