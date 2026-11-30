@@ -17,24 +17,33 @@ Built with **Kotlin**, **Jetpack Compose** and **JGit**.
 
 ## See it in action
 
-<!-- To add your screenshots: replace the images in docs/screenshots/ and keep the same file names. -->
+All screenshots are stored in `docs/screenshots/`. Replace the images while keeping their file names to update this gallery.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/01-repos.png" alt="Your repositories screen" width="260"><br><b>Your repositories</b><br>Add, search, sort and sync projects</td>
-    <td align="center" width="50%"><img src="docs/screenshots/02-browser.png" alt="Browse on GitHub screen" width="260"><br><b>Browse on GitHub</b><br>Read code, README and releases without cloning</td>
+    <td align="center" width="33%"><img src="docs/screenshots/01-repos.jpg" alt="Repositories screen" width="260"><br><b>Repositories</b><br>Manage, search, sort and sync projects</td>
+    <td align="center" width="33%"><img src="docs/screenshots/02-browser.jpg" alt="GitHub browser screen" width="260"><br><b>GitHub Browser</b><br>Explore repositories online before cloning</td>
+    <td align="center" width="33%"><img src="docs/screenshots/03-overview.jpg" alt="Repository overview in light theme" width="260"><br><b>Repository Overview</b><br>View repository status and Git operations</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/03-overview.png" alt="Repository overview screen" width="260"><br><b>Repository overview</b><br>Check status, then fetch, pull or push</td>
-    <td align="center" width="50%"><img src="docs/screenshots/04-changes.png" alt="Commit changes screen" width="260"><br><b>Commit changes</b><br>Stage files, write a message and push</td>
+    <td align="center" width="33%"><img src="docs/screenshots/04-changes.jpg" alt="Changes screen" width="260"><br><b>Changes</b><br>Stage, review, commit and push</td>
+    <td align="center" width="33%"><img src="docs/screenshots/05-diff.jpg" alt="Diff screen in light theme" width="260"><br><b>Diff — Light Theme</b><br>Review code changes in light mode</td>
+    <td align="center" width="33%"><img src="docs/screenshots/05-diffs.jpg" alt="Diff screen in dark theme" width="260"><br><b>Diff — Dark Theme</b><br>Review code changes in dark mode</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/05-diff.png" alt="Review differences screen" width="260"><br><b>Review differences</b><br>Compare edits in Unified or Split view</td>
-    <td align="center" width="50%"><img src="docs/screenshots/06-editor.png" alt="Code editor screen" width="260"><br><b>Code editor</b><br>Edit files with syntax highlighting</td>
+    <td align="center" width="33%"><img src="docs/screenshots/06-editor.jpg" alt="Code editor screen" width="260"><br><b>Code Editor</b><br>Edit files directly on your phone</td>
+    <td align="center" width="33%"><img src="docs/screenshots/07-console.jpg" alt="Console screen" width="260"><br><b>Console</b><br>Run Git, shell and cloud commands</td>
+    <td align="center" width="33%"><img src="docs/screenshots/08-actions.jpg" alt="GitHub Actions screen" width="260"><br><b>GitHub Actions</b><br>Monitor workflows and build artifacts</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/07-console.png" alt="Console screen" width="260"><br><b>Console</b><br>Run Git, shell and cloud commands</td>
-    <td align="center" width="50%"><img src="docs/screenshots/08-actions.png" alt="Builds and APKs screen" width="260"><br><b>Builds and APKs</b><br>Follow workflow runs and install APKs</td>
+    <td align="center" width="33%"><img src="docs/screenshots/09-tools.jpg" alt="Repository tools screen" width="260"><br><b>Repository Tools</b><br>Access branches, tags, stashes and more</td>
+    <td align="center" width="33%"><img src="docs/screenshots/overview.jpg" alt="Repository overview in dark theme" width="260"><br><b>Overview — Dark Theme</b><br>Repository status in the dark appearance</td>
+    <td align="center" width="33%"><img src="docs/screenshots/explore.jpg" alt="Explore screen" width="260"><br><b>Explore</b><br>Discover and browse GitHub projects</td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/editor.jpg" alt="Editor screen additional screenshot" width="260"><br><b>Editor</b><br>Additional editor appearance</td>
+    <td align="center" width="33%"><img src="docs/screenshots/settings.jpg" alt="Settings screen" width="260"><br><b>Settings</b><br>Configure Git identity, credentials and app preferences</td>
+    <td align="center" width="33%"><img src="docs/screenshots/theme.jpg" alt="Theme screen" width="260"><br><b>Theme</b><br>Personalize the app's appearance</td>
   </tr>
 </table>
 
