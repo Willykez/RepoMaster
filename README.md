@@ -222,3 +222,5 @@ Then run the `app` configuration.
 RepoMaster is built on **Graft**. Its black theme, floating navigation and online browsing are inspired by OctoGit by akosdevhu.
 
 RepoMaster is not affiliated with or endorsed by GitHub.
+
+Credits to Willykez the Developer who give his time to make the easiest way to maintain and manipulate your repositories.
