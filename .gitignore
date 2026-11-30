@@ -16,3 +16,9 @@
 local.properties
 .env
 debug.keystore
+
+# Release signing keys: never commit these
+*.jks
+*.keystore
+*.p12
+*.b64

@@ -5,14 +5,26 @@
 # Debug builds are never shrunk, so day-to-day development is unaffected.
 
 # --- JGit ---
-# JGit does a fair amount of reflection (transport plugin discovery,
-# service loading) — keep it whole rather than risk stripping something
-# it looks up dynamically at runtime.
--keep class org.eclipse.jgit.** { *; }
+# Keep only what JGit looks up by name; R8 may remove or rename the rest.
+# Message bundles: loaded by class name, fields filled in by reflection.
+-keep class * extends org.eclipse.jgit.nls.TranslationBundle { *; }
+# Git config values are parsed into enums reflectively.
+-keepclassmembers enum org.eclipse.jgit.** { *; }
+# Transport protocol registrations.
+-keepclassmembers class org.eclipse.jgit.transport.** { static ** PROTO_*; }
+# Desktop-Java APIs that JGit references but Android lacks.
+-dontwarn java.lang.management.**
+-dontwarn javax.management.**
+-dontwarn java.lang.ProcessHandle
+-dontwarn org.ietf.jgss.**
 -dontwarn org.eclipse.jgit.**
 -dontwarn org.slf4j.**
 -dontwarn com.jcraft.jsch.**
 -dontwarn com.googlecode.javaewah.**
+
+# --- Unify: merge renamed classes into one package ---
+-repackageclasses ''
+-allowaccessmodification
 
 # --- Room ---
 # Room's generated code (schema classes, DAOs) is created at compile time

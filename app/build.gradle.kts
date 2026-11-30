@@ -37,10 +37,9 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      // R8 is off by default (as in the AI Studio template). proguard-rules.pro already carries
-      // the keep-rules JGit/Room/Keystore need, so flipping these two flags on is safe once
-      // you've smoke-tested a release build on a device.
-      isMinifyEnabled = false
+      // R8 shrinks, optimises and renames code; resource shrinking drops unused resources.
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
@@ -52,6 +51,8 @@ android {
       signingConfig = signingConfigs.getByName("debugConfig")
     }
   }
+  // The UI is English only, so drop the other languages bundled with libraries.
+  androidResources { localeFilters += listOf("en") }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11

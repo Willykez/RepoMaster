@@ -1,12 +1,12 @@
+name: Build
 
-name: Android CI & Release
-
+# One workflow, two jobs, so a push shows up as a single run:
+#   * check   - unit tests + debug APK on every push / PR (fast feedback on compile errors)
+#   * release - signed release APK + GitHub Release, only for v* tags or a manual dispatch
 on:
   push:
-    branches:
-      - "**"
-    tags:
-      - "v*"
+    branches: ["**"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -14,200 +14,114 @@ permissions:
   contents: write
 
 env:
+  # AGP 9 needs Gradle 9.x and JDK 17+. Matches gradle/wrapper/gradle-wrapper.properties.
   GRADLE_VERSION: "9.3.1"
-  JAVA_VERSION: "17"
 
 jobs:
-
-  # ============================================================
-  # CHECK JOB — Unit tests + Debug APK on every push / PR
-  # ============================================================
   check:
-    name: Tests & Debug Build
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up JDK ${{ env.JAVA_VERSION }}
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-          cache: gradle
+          java-version: "17"
 
-      - name: Set up Gradle ${{ env.GRADLE_VERSION }}
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
-      # Generate a temporary debug keystore required by projects
-      # whose debug signing configuration references debug.keystore.
-      - name: Generate debug keystore
+      # app/build.gradle.kts keeps the AI Studio signing configs untouched, and its debug config
+      # points at <root>/debug.keystore (git-ignored). Generate a throwaway one for CI.
+      - name: Create debug keystore
         run: |
-          keytool -genkeypair -v \
-            -keystore debug.keystore \
-            -storepass android \
-            -keypass android \
-            -alias androiddebugkey \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
+          keytool -genkeypair -v -keystore debug.keystore \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Build debug APK
+      - name: Unit tests
+        run: gradle testDebugUnitTest --no-daemon
+
+      - name: Assemble debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
+          name: graft-debug-apk
           path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
           retention-days: 7
 
-
-  # ============================================================
-  # RELEASE JOB — Signed APK + GitHub Release
-  # Runs only on v* tags or manual workflow dispatch.
-  # ============================================================
   release:
-    name: Signed Release Build
     runs-on: ubuntu-latest
     needs: check
-
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up JDK ${{ env.JAVA_VERSION }}
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-          cache: gradle
+          java-version: "17"
 
-      - name: Set up Gradle ${{ env.GRADLE_VERSION }}
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
-      # The debug signing configuration is evaluated during release builds too.
-      - name: Generate debug keystore
+      # The debug config is evaluated for every build, even a release one, so it needs its file too.
+      - name: Create debug keystore
         run: |
-          keytool -genkeypair -v \
-            -keystore debug.keystore \
-            -storepass android \
-            -keypass android \
-            -alias androiddebugkey \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
+          keytool -genkeypair -v -keystore debug.keystore \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-      # ----------------------------------------------------------
-      # Configure permanent release signing
-      # ----------------------------------------------------------
-      - name: Configure release keystore
-        id: keystore
+      # Secrets: KEYSTORE_B64 (base64 of the .jks/.p12), STORE_PASSWORD, KEY_PASSWORD. The key alias
+      # is fixed to "upload" by the signing config. For a PKCS12 keystore both passwords match.
+      - name: Decode release keystore
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          set -e
-
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "::error::Missing KEYSTORE_B64 secret"
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Set the KEYSTORE_B64, STORE_PASSWORD and KEY_PASSWORD repository secrets"
             exit 1
           fi
-
-          if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::Missing STORE_PASSWORD or KEY_PASSWORD secret"
-            exit 1
-          fi
-
-          if [ "$STORE_PASSWORD" != "$KEY_PASSWORD" ]; then
-            echo "::error::STORE_PASSWORD and KEY_PASSWORD must match for this PKCS12 keystore"
-            exit 1
-          fi
-
-          KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
-
-          echo "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
-
-          if [ ! -s "$KEYSTORE_PATH" ]; then
-            echo "::error::Release keystore was not created"
-            exit 1
-          fi
-
-          # Verify the keystore can be opened before attempting the build.
-          keytool -list \
-            -keystore "$KEYSTORE_PATH" \
-            -storepass "$STORE_PASSWORD" \
-            >/dev/null
-
-          KEY_ALIAS="upload"
-
           echo "::add-mask::$STORE_PASSWORD"
-          echo "::add-mask::$KEY_PASSWORD"
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          test -s "$RUNNER_TEMP/release.keystore"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
-          echo "keystore_path=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
-          echo "keystore_password=$STORE_PASSWORD" >> "$GITHUB_OUTPUT"
-          echo "key_password=$KEY_PASSWORD" >> "$GITHUB_OUTPUT"
-          echo "key_alias=$KEY_ALIAS" >> "$GITHUB_OUTPUT"
-
-      # ----------------------------------------------------------
-      # Build signed release APK
-      # ----------------------------------------------------------
       - name: Build signed release APK
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Check APK size (target 5 MB)
         run: |
-          gradle assembleRelease \
-            -PREPOMASTER_RELEASE_STORE_FILE="${{ steps.keystore.outputs.keystore_path }}" \
-            -PREPOMASTER_RELEASE_STORE_PASSWORD="${{ steps.keystore.outputs.keystore_password }}" \
-            -PREPOMASTER_RELEASE_KEY_ALIAS="${{ steps.keystore.outputs.key_alias }}" \
-            -PREPOMASTER_RELEASE_KEY_PASSWORD="${{ steps.keystore.outputs.key_password }}" \
-            --no-daemon
+          for apk in app/build/outputs/apk/release/*.apk; do
+            size=$(stat -c%s "$apk")
+            echo "$apk: $size bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$size" -gt 5000000 ]; then echo "::warning::APK is over 5 MB ($size bytes)"; fi
+          done
 
-      # ----------------------------------------------------------
-      # Locate release APK
-      # ----------------------------------------------------------
-      - name: Locate release APK
-        id: apk
-        run: |
-          set -e
-
-          APK_PATH=$(find app/build/outputs/apk/release \
-            -type f -name "*.apk" | head -n 1)
-
-          if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
-            echo "::error::Release APK not found"
-            exit 1
-          fi
-
-          echo "Release APK found: $APK_PATH"
-          echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
-
-      # ----------------------------------------------------------
-      # Upload signed APK artifact
-      # ----------------------------------------------------------
-      - name: Upload signed release APK
-        uses: actions/upload-artifact@v4
+      # Needed to decode crash reports from the shrunk app.
+      - uses: actions/upload-artifact@v4
         with:
-          name: app-release-signed-apk
-          path: ${{ steps.apk.outputs.path }}
-          if-no-files-found: error
-          retention-days: 30
+          name: release-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
 
-      # ----------------------------------------------------------
-      # Publish GitHub Release when triggered by v* tag
-      # ----------------------------------------------------------
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graft-release-apk
+          path: app/build/outputs/apk/release/*.apk
+
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ steps.apk.outputs.path }}
+          files: app/build/outputs/apk/release/*.apk
           generate_release_notes: true
