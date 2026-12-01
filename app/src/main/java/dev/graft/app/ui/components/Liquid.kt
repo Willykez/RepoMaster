@@ -22,6 +22,13 @@ import androidx.compose.ui.unit.Dp
 
 const val LIQUID_MIN_SDK = Build.VERSION_CODES.TIRAMISU // AGSL shaders need Android 13+
 
+private val shaderCompiles: Boolean by lazy {
+    Build.VERSION.SDK_INT >= LIQUID_MIN_SDK && try { RuntimeShader(AGSL); true } catch (e: Throwable) { false }
+}
+
+/** True when the liquid effect is supported, compiles on this phone, and has not been switched off. */
+fun liquidActive(): Boolean = LiquidPrefs.enabled && shaderCompiles
+
 /**
  * Liquid glass, drawn by a small GPU shader (AGSL). Inside the shape it blurs what is behind,
  * bends it hard near the rim like a thick glass lens, splits colour slightly at the edge, and
@@ -71,7 +78,7 @@ fun Modifier.liquidSource(layer: GraphicsLayer): Modifier = drawWithContent {
  * of content just above it (moved down by [shift]), as if the content continued beneath the glass.
  */
 fun Modifier.liquidGlass(source: GraphicsLayer, cornerRadius: Dp, shift: Dp): Modifier = composed {
-    if (Build.VERSION.SDK_INT < LIQUID_MIN_SDK) return@composed this
+    if (!liquidActive()) return@composed this
     val glass = rememberGraphicsLayer()
     val shader = remember { RuntimeShader(AGSL) }
     var position by remember { mutableStateOf(Offset.Zero) }

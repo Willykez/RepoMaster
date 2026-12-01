@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
-import dev.graft.app.ui.components.LIQUID_MIN_SDK
+import dev.graft.app.ui.components.liquidActive
 import dev.graft.app.ui.components.liquidGlass
 import dev.graft.app.ui.components.liquidSource
 import dev.graft.app.ui.components.glassEdge
@@ -137,7 +137,7 @@ private fun HomeBar(selected: HomeTab, onSelect: (HomeTab) -> Unit, layer: Graph
     val tick = rememberTick()
     NavigationBar(
         modifier = Modifier.capsule(layer),
-        containerColor = if (Build.VERSION.SDK_INT >= LIQUID_MIN_SDK) Color.Transparent else NavigationBarDefaults.containerColor,
+        containerColor = if (liquidActive()) Color.Transparent else NavigationBarDefaults.containerColor,
         windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         HomeTab.entries.forEach { tab ->
@@ -159,7 +159,7 @@ private fun RepoBar(repoId: Long, selected: RepoTab, onSelect: (RepoTab) -> Unit
     val tick = rememberTick()
     NavigationBar(
         modifier = Modifier.capsule(layer),
-        containerColor = if (Build.VERSION.SDK_INT >= LIQUID_MIN_SDK) Color.Transparent else NavigationBarDefaults.containerColor,
+        containerColor = if (liquidActive()) Color.Transparent else NavigationBarDefaults.containerColor,
         windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         RepoTab.entries.forEach { tab ->

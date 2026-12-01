@@ -17,6 +17,9 @@ import dev.graft.app.ui.navigation.GraftApp
 import dev.graft.app.ui.screens.onboarding.OnboardingScreen
 import dev.graft.app.ui.screens.onboarding.SplashScreen
 import dev.graft.app.ui.screens.onboarding.Tutorial
+import dev.graft.app.ui.components.CrashDialogHost
+import dev.graft.app.ui.components.CrashReporter
+import dev.graft.app.ui.components.LiquidPrefs
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,6 +30,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        CrashReporter.install(this)
+        LiquidPrefs.load(this)
+        val lastCrash = CrashReporter.take(this)
+        // If the last crash came from the new drawing code, switch it off until the user turns it back on.
+        if (lastCrash != null && Regex("Liquid|RuntimeShader|AGSL|GraphicsLayer|RenderEffect").containsMatchIn(lastCrash)) {
+            LiquidPrefs.set(this, false)
+        }
         Tutorial.init(this)
 
         setContent {
@@ -43,6 +53,7 @@ class MainActivity : ComponentActivity() {
 
             GraftTheme(darkTheme = darkTheme, palette = palette, dynamicColor = dynamicColor) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    CrashDialogHost(lastCrash)
                     var splash by rememberSaveable { mutableStateOf(true) }
                     val tutorial by Tutorial.visible.collectAsState()
                     if (splash) {

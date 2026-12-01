@@ -214,6 +214,18 @@ fun SettingsScreen(
                 }
             }
 
+            GroupedListSection("Effects") {
+                GroupedListItem(GroupPosition.ONLY) {
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    SettingsRow(
+                        icon = Icons.Filled.AutoAwesome,
+                        title = "Liquid glass bar",
+                        subtitle = if (dev.graft.app.ui.components.LiquidPrefs.enabled) "On, tap to turn off" else "Off, tap to turn on",
+                        onClick = { dev.graft.app.ui.components.LiquidPrefs.set(ctx, !dev.graft.app.ui.components.LiquidPrefs.enabled) },
+                    )
+                }
+            }
+
             GroupedListSection("Help") {
                 GroupedListItem(GroupPosition.ONLY) {
                     SettingsRow(
