@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.editor
 
+import dev.graft.app.ui.components.GlassMenu
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
@@ -539,7 +540,7 @@ fun FileEditorScreen(
                             }
                             Box {
                                 IconButton(onClick = { showOverflow = true }) { Icon(Icons.Filled.MoreVert, "More") }
-                                DropdownMenu(expanded = showOverflow, onDismissRequest = { showOverflow = false }) {
+                                GlassMenu(expanded = showOverflow, onDismissRequest = { showOverflow = false }) {
                                     if (!wide) {
                                         DropdownMenuItem(
                                             text = { Text("Save, commit & push…") },

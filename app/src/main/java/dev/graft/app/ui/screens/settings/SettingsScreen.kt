@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.settings
 
+import dev.graft.app.ui.components.GlassSheet
 import android.Manifest
 import androidx.compose.ui.graphics.Color
 import android.content.pm.PackageManager
@@ -237,7 +238,7 @@ fun SettingsScreen(
     }
 
     if (showAppearanceSheet) {
-        ModalBottomSheet(onDismissRequest = { showAppearanceSheet = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        GlassSheet(onDismissRequest = { showAppearanceSheet = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             AppearanceSheetContent(context)
             Spacer(Modifier.height(24.dp))
         }

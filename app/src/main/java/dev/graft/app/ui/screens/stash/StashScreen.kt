@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.stash
 
+import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -175,7 +176,7 @@ private fun StashRow(s: StashInfo, onApply: () -> Unit, onDrop: () -> Unit) {
             }
             Box {
                 IconButton(onClick = { expanded = true }, Modifier.size(32.dp)) { Icon(Icons.Filled.MoreVert, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                GlassMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     DropdownMenuItem(text = { Text("Apply") }, onClick = { expanded = false; onApply() })
                     DropdownMenuItem(text = { Text("Drop", color = MaterialTheme.colorScheme.error) }, onClick = { expanded = false; onDrop() })
                 }

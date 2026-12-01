@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.discover
 
+import dev.graft.app.ui.components.GlassMenu
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import dev.graft.app.ui.screens.online.OnlineBrowser
@@ -83,7 +84,7 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         }
-                        DropdownMenu(expanded = credentialMenuExpanded, onDismissRequest = { credentialMenuExpanded = false }) {
+                        GlassMenu(expanded = credentialMenuExpanded, onDismissRequest = { credentialMenuExpanded = false }) {
                             state.credentials.forEach { cred ->
                                 DropdownMenuItem(
                                     text = { Text(cred.name) },

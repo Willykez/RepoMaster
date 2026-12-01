@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.repolist
 
+import dev.graft.app.ui.components.GlassMenu
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -139,7 +140,7 @@ fun RepoListScreen(
                         IconButton(onClick = { showSearch = true }) { Icon(Icons.Filled.Search, "Search") }
                         Box {
                             IconButton(onClick = { showSortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, "Sort") }
-                            DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
+                            GlassMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
                                 DropdownMenuItem(text = { Text("Most recent") },
                                     onClick = { showSortMenu = false; vm.setSortMode(RepoSortMode.RECENT) })
                                 DropdownMenuItem(text = { Text("Name (A–Z)") },
@@ -153,7 +154,7 @@ fun RepoListScreen(
                             var showSyncAll by remember { mutableStateOf(false) }
                             Box {
                                 IconButton(onClick = { showSyncAll = true }) { Icon(Icons.Filled.Sync, "Sync all") }
-                                DropdownMenu(expanded = showSyncAll, onDismissRequest = { showSyncAll = false }) {
+                                GlassMenu(expanded = showSyncAll, onDismissRequest = { showSyncAll = false }) {
                                     DropdownMenuItem(
                                         text = { Text("Fetch all") },
                                         leadingIcon = { Icon(Icons.Filled.Download, null) },
@@ -595,7 +596,7 @@ private fun RepoCard(
                     IconButton(onClick = { showMore = true }, Modifier.size(32.dp)) {
                         Icon(Icons.Filled.MoreVert, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    DropdownMenu(expanded = showMore, onDismissRequest = { showMore = false }) {
+                    GlassMenu(expanded = showMore, onDismissRequest = { showMore = false }) {
                         DropdownMenuItem(
                             text = { Text(if (pinned) "Unpin" else "Pin to top") },
                             onClick = { showMore = false; onTogglePin() },

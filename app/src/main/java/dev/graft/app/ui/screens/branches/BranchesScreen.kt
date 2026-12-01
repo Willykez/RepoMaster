@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.branches
 
+import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -261,7 +262,7 @@ private fun BranchRow(b: BranchInfo, onCheckout: () -> Unit, onDelete: () -> Uni
             }
             Box {
                 IconButton(onClick = { expanded = true }, Modifier.size(32.dp)) { Icon(Icons.Filled.MoreVert, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                GlassMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     DropdownMenuItem(text = { Text(if (b.isRemote) "Checkout (local)" else "Checkout") }, onClick = { expanded = false; onCheckout() })
                     onMerge?.let { DropdownMenuItem(text = { Text("Merge into current") }, onClick = { expanded = false; it() }) }
                     onRename?.let { DropdownMenuItem(text = { Text("Rename") }, onClick = { expanded = false; it() }) }

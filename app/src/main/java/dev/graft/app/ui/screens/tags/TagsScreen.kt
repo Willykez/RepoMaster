@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.tags
 
+import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -202,7 +203,7 @@ private fun TagRow(t: TagInfo, onDelete: () -> Unit) {
             }
             Box {
                 IconButton(onClick = { expanded = true }, Modifier.size(32.dp)) { Icon(Icons.Filled.MoreVert, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                GlassMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     DropdownMenuItem(text = { Text("Delete", color = MaterialTheme.colorScheme.error) }, onClick = { expanded = false; onDelete() })
                 }
             }

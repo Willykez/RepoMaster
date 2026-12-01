@@ -1,5 +1,7 @@
 package dev.graft.app.ui.screens.changes
 
+import dev.graft.app.ui.components.GlassSheet
+import dev.graft.app.ui.components.GlassMenu
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -209,19 +211,23 @@ fun ChangesScreen(
                         if (state.staged.isNotEmpty()) {
                             item { SectionRow("Ready to commit (${state.staged.size})", "Unstage all") { vm.unstageAll() } }
                             items(state.staged, key = { "s:" + it.path }) { e ->
-                                FileRow(e, staged = true,
+                                Box(Modifier.animateItem()) {
+                                    FileRow(e, staged = true,
                                     onToggle = { vm.unstageFile(e) },
                                     onDiscard = { fileToDiscard = e },
                                     onDiff = { onOpenDiff(e.path, true) })
+                                }
                             }
                         }
                         if (state.unstaged.isNotEmpty()) {
                             item { SectionRow("Not staged (${state.unstaged.size}) · tap to stage", "Stage all") { vm.stageAll() } }
                             items(state.unstaged, key = { "u:" + it.path }) { e ->
-                                FileRow(e, staged = false,
+                                Box(Modifier.animateItem()) {
+                                    FileRow(e, staged = false,
                                     onToggle = { vm.stageFile(e) },
                                     onDiscard = { fileToDiscard = e },
                                     onDiff = { onOpenDiff(e.path, false) })
+                                }
                             }
                         }
                     }
@@ -362,10 +368,9 @@ private fun RepoToolsSheet(
         onDismiss()
     }
 
-    ModalBottomSheet(
+    GlassSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
         dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.outline) },
     ) {
         Column(
@@ -603,7 +608,7 @@ private fun FileRow(
                     IconButton(onClick = { showOptions = true }, modifier = Modifier.size(32.dp)) {
                         Icon(Icons.Filled.MoreVert, "Options", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    DropdownMenu(expanded = showOptions, onDismissRequest = { showOptions = false }) {
+                    GlassMenu(expanded = showOptions, onDismissRequest = { showOptions = false }) {
                         DropdownMenuItem(text = { Text(if (staged) "Unstage" else "Stage") },
                             onClick = { showOptions = false; onToggle() })
                         DropdownMenuItem(text = { Text("View Diff") },
@@ -678,7 +683,7 @@ private fun CommitBar(
                                 IconButton(onClick = { showHistory = true }) {
                                     Icon(Icons.Filled.History, "Recent messages", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                DropdownMenu(expanded = showHistory, onDismissRequest = { showHistory = false }) {
+                                GlassMenu(expanded = showHistory, onDismissRequest = { showHistory = false }) {
                                     recentMessages.forEach { msg ->
                                         DropdownMenuItem(
                                             text = { Text(msg, maxLines = 1, style = MaterialTheme.typography.bodySmall) },

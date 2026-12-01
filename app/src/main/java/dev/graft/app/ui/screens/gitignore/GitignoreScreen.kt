@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.gitignore
 
+import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -130,7 +131,7 @@ fun GitignoreScreen(repoId: Long, onBack: () -> Unit, vm: GitignoreViewModel = v
                         IconButton(onClick = { showTemplateMenu = true }) {
                             Icon(Icons.Filled.PlaylistAdd, "Insert template")
                         }
-                        DropdownMenu(expanded = showTemplateMenu, onDismissRequest = { showTemplateMenu = false }) {
+                        GlassMenu(expanded = showTemplateMenu, onDismissRequest = { showTemplateMenu = false }) {
                             GITIGNORE_TEMPLATES.forEach { template ->
                                 DropdownMenuItem(
                                     text = { Text(template.label) },

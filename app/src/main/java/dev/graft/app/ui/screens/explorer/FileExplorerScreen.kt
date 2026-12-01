@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.explorer
 
+import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import dev.graft.app.ui.theme.gitColors
 import android.content.Context
@@ -694,7 +695,7 @@ fun FileExplorerScreen(
                         }
                         Box {
                             IconButton(onClick = { showOverflowMenu = true }) { Icon(Icons.Filled.MoreVert, "Tree options") }
-                            DropdownMenu(expanded = showOverflowMenu, onDismissRequest = { showOverflowMenu = false }) {
+                            GlassMenu(expanded = showOverflowMenu, onDismissRequest = { showOverflowMenu = false }) {
                                 DropdownMenuItem(
                                     text = { Text("Show hidden files") },
                                     trailingIcon = { Checkbox(checked = state.showHiddenFiles, onCheckedChange = null) },
@@ -1003,7 +1004,7 @@ private fun TreeRowItem(
                 IconButton(onClick = { showMenu = true }, Modifier.size(30.dp)) {
                     Icon(Icons.Filled.MoreVert, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                GlassMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                     if (node.isDirectory) {
                         DropdownMenuItem(text = { Text("New file here") }, onClick = { showMenu = false; onNewFileHere() },
                             leadingIcon = { Icon(Icons.Filled.NoteAdd, null) })

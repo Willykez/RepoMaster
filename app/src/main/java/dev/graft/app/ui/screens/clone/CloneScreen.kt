@@ -1,5 +1,7 @@
 package dev.graft.app.ui.screens.clone
 
+import dev.graft.app.ui.components.GlassSheet
+import dev.graft.app.ui.components.GlassMenu
 import androidx.compose.foundation.clickable
 import dev.graft.app.ui.theme.gitColors
 import androidx.compose.foundation.layout.Arrangement
@@ -93,7 +95,7 @@ fun AddRepoSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -260,7 +262,7 @@ fun AddRepoSheet(
                                 .fillMaxWidth()
                                 .menuAnchor()
                         )
-                        DropdownMenu(
+                        GlassMenu(
                             expanded = credentialMenuExpanded,
                             onDismissRequest = { credentialMenuExpanded = false }
                         ) {
