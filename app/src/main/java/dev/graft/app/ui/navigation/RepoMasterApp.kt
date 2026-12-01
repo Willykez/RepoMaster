@@ -134,52 +134,27 @@ fun GraftApp() {
 
 @Composable
 private fun HomeBar(selected: HomeTab, onSelect: (HomeTab) -> Unit, layer: GraphicsLayer) {
-    val tick = rememberTick()
-    NavigationBar(
-        modifier = Modifier.capsule(layer),
-        containerColor = if (liquidActive()) Color.Transparent else NavigationBarDefaults.containerColor,
-        windowInsets = WindowInsets(0, 0, 0, 0),
-    ) {
-        HomeTab.entries.forEach { tab ->
-            NavigationBarItem(
-                selected = tab == selected,
-                onClick = { if (tab != selected) tick(); onSelect(tab) },
-                icon = { Icon(tab.icon, null) },
-                label = { Text(tab.label) },
-                colors = barItemColors(),
-            )
-        }
-    }
+    val tabs = HomeTab.entries
+    LiquidTabBar(
+        tabs = tabs.map { it.icon to it.label },
+        selectedIndex = tabs.indexOf(selected),
+        badges = emptyList(),
+        onSelect = { onSelect(tabs[it]) },
+        layer = layer,
+    )
 }
 
 @Composable
 private fun RepoBar(repoId: Long, selected: RepoTab, onSelect: (RepoTab) -> Unit, layer: GraphicsLayer) {
     val counts by RepoStatusStore.changeCounts.collectAsState()
-    val changeCount = counts[repoId] ?: 0
-    val tick = rememberTick()
-    NavigationBar(
-        modifier = Modifier.capsule(layer),
-        containerColor = if (liquidActive()) Color.Transparent else NavigationBarDefaults.containerColor,
-        windowInsets = WindowInsets(0, 0, 0, 0),
-    ) {
-        RepoTab.entries.forEach { tab ->
-            NavigationBarItem(
-                selected = tab == selected,
-                onClick = { if (tab != selected) tick(); onSelect(tab) },
-                icon = {
-                    if (tab == RepoTab.CHANGES && changeCount > 0) {
-                        BadgedBox(badge = { Badge { Text(if (changeCount > 99) "99+" else changeCount.toString()) } }) {
-                            Icon(tab.icon, null)
-                        }
-                    } else {
-                        Icon(tab.icon, null)
-                    }
-                },
-                label = { Text(tab.label) },
-                colors = barItemColors(),
-            )
-        }
-    }
+    val tabs = RepoTab.entries
+    LiquidTabBar(
+        tabs = tabs.map { it.icon to it.label },
+        selectedIndex = tabs.indexOf(selected),
+        badges = tabs.map { if (it == RepoTab.CHANGES) counts[repoId] ?: 0 else 0 },
+        onSelect = { onSelect(tabs[it]) },
+        layer = layer,
+    )
 }
 
 @Composable
@@ -236,7 +211,7 @@ private fun AskNotificationPermissionOnFirstTransfer(hasActiveTransfer: Boolean)
 
 /** Floating pill-shaped bottom bar, as in OctoGit. */
 @Composable
-private fun Modifier.capsule(layer: GraphicsLayer): Modifier =
+internal fun Modifier.capsule(layer: GraphicsLayer): Modifier =
     navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)
         .liquidGlass(layer, cornerRadius = 40.dp, shift = 120.dp)
         .clip(RoundedCornerShape(50)).glassEdge(RoundedCornerShape(50), 1.4f)
