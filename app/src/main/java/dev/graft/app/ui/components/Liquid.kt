@@ -18,7 +18,9 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 
 const val LIQUID_MIN_SDK = Build.VERSION_CODES.TIRAMISU // AGSL shaders need Android 13+
 
@@ -69,7 +71,11 @@ half4 main(float2 p) {
 
 /** Marks the content that glass elements should show through. */
 fun Modifier.liquidSource(layer: GraphicsLayer): Modifier = drawWithContent {
-    layer.record { this@drawWithContent.drawContent() }
+    // Explicit density/size: a DrawScope is itself a Density, and handing a scope to its own layer
+    // made getDensity() call itself until the stack overflowed.
+    layer.record(Density(density, fontScale), layoutDirection, IntSize(size.width.toInt(), size.height.toInt())) {
+        this@drawWithContent.drawContent()
+    }
     drawLayer(layer)
 }
 
@@ -88,7 +94,10 @@ fun Modifier.liquidGlass(source: GraphicsLayer, cornerRadius: Dp, shift: Dp): Mo
             shader.setFloatUniform("size", size.width, size.height)
             shader.setFloatUniform("radius", cornerRadius.toPx())
             glass.renderEffect = RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
-            glass.record { translate(-position.x, -(position.y - shift.toPx())) { drawLayer(source) } }
+            val shiftPx = shift.toPx()
+            glass.record(Density(density, fontScale), layoutDirection, IntSize(size.width.toInt(), size.height.toInt())) {
+                translate(-position.x, -(position.y - shiftPx)) { drawLayer(source) }
+            }
             drawLayer(glass)
             drawContent()
         }

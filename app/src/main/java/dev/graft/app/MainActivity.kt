@@ -33,8 +33,8 @@ class MainActivity : ComponentActivity() {
         CrashReporter.install(this)
         LiquidPrefs.load(this)
         val lastCrash = CrashReporter.take(this)
-        // If the last crash came from the new drawing code, switch it off until the user turns it back on.
-        if (lastCrash != null && Regex("Liquid|RuntimeShader|AGSL|GraphicsLayer|RenderEffect").containsMatchIn(lastCrash)) {
+        // After any crash, start with the newest drawing code off; Settings, Effects turns it back on.
+        if (lastCrash != null) {
             LiquidPrefs.set(this, false)
         }
         Tutorial.init(this)
