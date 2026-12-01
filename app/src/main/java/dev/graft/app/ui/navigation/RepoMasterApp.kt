@@ -1,5 +1,14 @@
 package dev.graft.app.ui.navigation
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import dev.graft.app.ui.components.LIQUID_MIN_SDK
+import dev.graft.app.ui.components.liquidGlass
+import dev.graft.app.ui.components.liquidSource
+import dev.graft.app.ui.components.glassEdge
+import dev.graft.app.ui.components.rememberTick
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -93,6 +102,7 @@ fun GraftApp() {
         }
     }
 
+    val liquidLayer = rememberGraphicsLayer()
     Scaffold(
         // Inner screens each own a Scaffold and handle the status bar themselves; the shell only
         // reserves room for its bar. Without this, system-bar insets get applied twice.
@@ -105,29 +115,35 @@ fun GraftApp() {
                     TransferBanner(tasks = transfers, onClick = { nav.navigate(Routes.TRANSFERS) { launchSingleTop = true } })
                 }
                 when {
-                    homeTab != null -> HomeBar(selected = homeTab, onSelect = { nav.navigateHomeTab(it) })
+                    homeTab != null -> HomeBar(selected = homeTab, onSelect = { nav.navigateHomeTab(it) }, layer = liquidLayer)
                     repoTab != null && currentRepoId != null -> RepoBar(
                         repoId = currentRepoId,
                         selected = repoTab,
                         onSelect = { nav.navigateRepoTab(currentRepoId, it) },
+                        layer = liquidLayer,
                     )
                 }
             }
         },
     ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)) {
+        Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding).liquidSource(liquidLayer)) {
             AppNavHost(nav)
         }
     }
 }
 
 @Composable
-private fun HomeBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
-    NavigationBar(modifier = Modifier.capsule(), windowInsets = WindowInsets(0, 0, 0, 0)) {
+private fun HomeBar(selected: HomeTab, onSelect: (HomeTab) -> Unit, layer: GraphicsLayer) {
+    val tick = rememberTick()
+    NavigationBar(
+        modifier = Modifier.capsule(layer),
+        containerColor = if (Build.VERSION.SDK_INT >= LIQUID_MIN_SDK) Color.Transparent else NavigationBarDefaults.containerColor,
+        windowInsets = WindowInsets(0, 0, 0, 0),
+    ) {
         HomeTab.entries.forEach { tab ->
             NavigationBarItem(
                 selected = tab == selected,
-                onClick = { onSelect(tab) },
+                onClick = { if (tab != selected) tick(); onSelect(tab) },
                 icon = { Icon(tab.icon, null) },
                 label = { Text(tab.label) },
                 colors = barItemColors(),
@@ -137,14 +153,19 @@ private fun HomeBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
 }
 
 @Composable
-private fun RepoBar(repoId: Long, selected: RepoTab, onSelect: (RepoTab) -> Unit) {
+private fun RepoBar(repoId: Long, selected: RepoTab, onSelect: (RepoTab) -> Unit, layer: GraphicsLayer) {
     val counts by RepoStatusStore.changeCounts.collectAsState()
     val changeCount = counts[repoId] ?: 0
-    NavigationBar(modifier = Modifier.capsule(), windowInsets = WindowInsets(0, 0, 0, 0)) {
+    val tick = rememberTick()
+    NavigationBar(
+        modifier = Modifier.capsule(layer),
+        containerColor = if (Build.VERSION.SDK_INT >= LIQUID_MIN_SDK) Color.Transparent else NavigationBarDefaults.containerColor,
+        windowInsets = WindowInsets(0, 0, 0, 0),
+    ) {
         RepoTab.entries.forEach { tab ->
             NavigationBarItem(
                 selected = tab == selected,
-                onClick = { onSelect(tab) },
+                onClick = { if (tab != selected) tick(); onSelect(tab) },
                 icon = {
                     if (tab == RepoTab.CHANGES && changeCount > 0) {
                         BadgedBox(badge = { Badge { Text(if (changeCount > 99) "99+" else changeCount.toString()) } }) {
@@ -214,5 +235,8 @@ private fun AskNotificationPermissionOnFirstTransfer(hasActiveTransfer: Boolean)
 }
 
 /** Floating pill-shaped bottom bar, as in OctoGit. */
-private fun Modifier.capsule() =
-    navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(50))
+@Composable
+private fun Modifier.capsule(layer: GraphicsLayer): Modifier =
+    navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)
+        .liquidGlass(layer, cornerRadius = 40.dp, shift = 120.dp)
+        .clip(RoundedCornerShape(50)).glassEdge(RoundedCornerShape(50), 1.4f)

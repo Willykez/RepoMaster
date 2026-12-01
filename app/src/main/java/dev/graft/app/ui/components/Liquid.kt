@@ -1,0 +1,88 @@
+package dev.graft.app.ui.components
+
+import android.graphics.RenderEffect
+import android.graphics.RuntimeShader
+import android.os.Build
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.Dp
+
+const val LIQUID_MIN_SDK = Build.VERSION_CODES.TIRAMISU // AGSL shaders need Android 13+
+
+/**
+ * Liquid glass, drawn by a small GPU shader (AGSL). Inside the shape it blurs what is behind,
+ * bends it hard near the rim like a thick glass lens, splits colour slightly at the edge, and
+ * adds a lit rim. [source] is a recording of the screen content, made with [liquidSource].
+ */
+private const val AGSL = """
+uniform shader content;
+uniform float2 size;
+uniform float radius;
+
+half4 main(float2 p) {
+    float2 c = size * 0.5;
+    float2 q = abs(p - c) - (c - radius);
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+    if (d > 0.0) return half4(0.0);
+    float2 s = sign(p - c);
+    float2 n = (q.x > 0.0 && q.y > 0.0) ? normalize(q) * s : (q.x > q.y ? float2(s.x, 0.0) : float2(0.0, s.y));
+    float depth = -d;
+    float lens = pow(smoothstep(30.0, 0.0, depth), 2.0);
+    float2 o = n * lens;
+    float3 col;
+    col.r = content.eval(p - o * 26.0).r;
+    col.g = content.eval(p - o * 22.0).g;
+    col.b = content.eval(p - o * 18.0).b;
+    // soft blur: four extra taps around the refracted point
+    float2 b = p - o * 22.0;
+    col = 0.5 * col + 0.125 * (content.eval(b + float2(6.0, 0.0)).rgb + content.eval(b - float2(6.0, 0.0)).rgb
+        + content.eval(b + float2(0.0, 6.0)).rgb + content.eval(b - float2(0.0, 6.0)).rgb);
+    col = mix(col, float3(1.0), 0.08 + 0.06 * (1.0 - p.y / size.y));
+    float rim = smoothstep(3.0, 0.0, depth);
+    float spec = pow(max(dot(n, normalize(float2(-0.6, -0.8))), 0.0), 2.0)
+               + 0.45 * pow(max(dot(n, normalize(float2(0.6, 0.8))), 0.0), 2.0);
+    col += rim * (0.10 + 0.75 * spec);
+    float a = smoothstep(0.0, -1.5, d);
+    return half4(half3(col * a), half(a));
+}
+"""
+
+/** Marks the content that glass elements should show through. */
+fun Modifier.liquidSource(layer: GraphicsLayer): Modifier = drawWithContent {
+    layer.record { this@drawWithContent.drawContent() }
+    drawLayer(layer)
+}
+
+/**
+ * Draws this element as liquid glass. The bar sits below the screen content, so it shows the strip
+ * of content just above it (moved down by [shift]), as if the content continued beneath the glass.
+ */
+fun Modifier.liquidGlass(source: GraphicsLayer, cornerRadius: Dp, shift: Dp): Modifier = composed {
+    if (Build.VERSION.SDK_INT < LIQUID_MIN_SDK) return@composed this
+    val glass = rememberGraphicsLayer()
+    val shader = remember { RuntimeShader(AGSL) }
+    var position by remember { mutableStateOf(Offset.Zero) }
+    this
+        .onGloballyPositioned { position = it.positionInRoot() }
+        .drawWithContent {
+            shader.setFloatUniform("size", size.width, size.height)
+            shader.setFloatUniform("radius", cornerRadius.toPx())
+            glass.renderEffect = RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
+            glass.record { translate(-position.x, -(position.y - shift.toPx())) { drawLayer(source) } }
+            drawLayer(glass)
+            drawContent()
+        }
+}
