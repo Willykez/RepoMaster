@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.editor
 
+import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.filled.ContentCopy
@@ -702,7 +703,7 @@ fun FileEditorScreen(
     }
 
     if (showDiscard) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showDiscard = false },
             title = { Text("Unsaved changes") },
             text = { Text("Save your changes to $fileName before leaving?") },
@@ -721,7 +722,7 @@ fun FileEditorScreen(
     if (showGoToLine) {
         var input by remember { mutableStateOf("") }
         val maxLine = remember(state.text.text) { state.text.text.count { it == '\n' } + 1 }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showGoToLine = false },
             title = { Text("Go to line") },
             text = {
@@ -759,7 +760,7 @@ fun FileEditorScreen(
 
     if (showPushDialog) {
         var commitMessage by remember { mutableStateOf("Update ${relativePath.substringAfterLast('/')}") }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showPushDialog = false },
             title = { Text("Save, commit & push") },
             text = {

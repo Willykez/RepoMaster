@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.tags
 
+import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import androidx.compose.foundation.layout.*
@@ -177,7 +178,7 @@ fun TagsScreen(repoId: Long, onBack: () -> Unit, vm: TagsViewModel = viewModel()
     }
 
     if (showCreate) {
-        AlertDialog(onDismissRequest = { showCreate = false },
+        GlassAlertDialog(onDismissRequest = { showCreate = false },
             title = { Text("Create Tag") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

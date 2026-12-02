@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.explorer
 
+import dev.graft.app.ui.components.GlassAlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -162,7 +163,7 @@ internal fun PropertiesDialog(
         if (millis > 0) DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(millis)) else "Unknown"
     }
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(node.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {

@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.discover
 
+import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -160,7 +161,7 @@ private fun CreateRepoDialog(
     var isPrivate by remember { mutableStateOf(true) }
     var autoClone by remember { mutableStateOf(true) }
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("New repo on GitHub") },
         text = {
@@ -282,7 +283,7 @@ private fun DiscoverRepoCard(
     }
 
     if (showDeleteConfirm) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete ${repo.fullName}?") },
             text = {

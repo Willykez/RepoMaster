@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.console
 
+import dev.graft.app.ui.components.GlassAlertDialog
 import android.app.Application
 import dev.graft.app.ui.theme.gitColors
 import androidx.compose.ui.graphics.Color
@@ -643,7 +644,7 @@ fun GitConsoleScreen(repoId: Long, onBack: () -> Unit, vm: GitConsoleViewModel =
     }
 
     state.pendingDangerCommand?.let { cmd ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = vm::dismissPendingDanger,
             title = { Text("Run \"$cmd\"?") },
             text = { Text(state.pendingDangerWarning ?: "") },
@@ -653,7 +654,7 @@ fun GitConsoleScreen(repoId: Long, onBack: () -> Unit, vm: GitConsoleViewModel =
     }
 
     state.pendingCloud?.let { pending ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = vm::dismissCloud,
             title = { Text("Run in the cloud?") },
             text = {
@@ -683,7 +684,7 @@ fun GitConsoleScreen(repoId: Long, onBack: () -> Unit, vm: GitConsoleViewModel =
     }
 
     if (showHelp) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showHelp = false },
             title = { Text("What can I type?") },
             text = {

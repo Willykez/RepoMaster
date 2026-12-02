@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.repolist
 
+import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
@@ -278,7 +279,7 @@ fun RepoListScreen(
     }
 
     repoPendingDelete?.let { repo ->
-        AlertDialog(onDismissRequest = { repoPendingDelete = null },
+        GlassAlertDialog(onDismissRequest = { repoPendingDelete = null },
             title = { Text("Remove ${repo.name}?") },
             text = { Text("Remove it from RepoMaster. You can also delete the local files.") },
             confirmButton = { TextButton(onClick = { vm.deleteRepo(repo, true); repoPendingDelete = null }) { Text("Remove + Delete Files", color = MaterialTheme.colorScheme.error) } },
@@ -326,7 +327,7 @@ fun RepoListScreen(
         )
     }
     repoPendingCredential?.let { repo ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { repoPendingCredential = null },
             title = { Text("Credential for ${repo.name}") },
             text = {

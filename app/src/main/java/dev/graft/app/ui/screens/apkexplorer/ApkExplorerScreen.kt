@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.apkexplorer
 
+import dev.graft.app.ui.components.GlassAlertDialog
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -104,7 +105,7 @@ fun ApkExplorerScreen(onBack: () -> Unit) {
     }
 
     pendingDelete?.let { apk ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text("Delete ${apk.file.name}?") },
             text = { Text("You can always re-download it from ${apk.repoName}'s Actions screen if you need it again.") },

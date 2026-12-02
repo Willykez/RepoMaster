@@ -15,6 +15,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.graft.app.ui.theme.Dimens
@@ -40,10 +41,13 @@ fun AppCard(
 ) {
     val colors = CardDefaults.cardColors(containerColor = containerColor)
     val elevation = CardDefaults.cardElevation(defaultElevation = 0.dp, pressedElevation = 0.dp)
-    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+    val edge = MaterialTheme.colorScheme.onSurface
+    val border = BorderStroke(1.dp, Brush.verticalGradient(listOf(edge.copy(alpha = 0.20f), edge.copy(alpha = 0.05f))))
     val shape = MaterialTheme.shapes.large
 
+    val sheen = Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.30f), Color.Transparent))
     val body: @Composable () -> Unit = {
+        Box(Modifier.background(sheen)) {
         if (accent != null) {
             Row(Modifier.height(IntrinsicSize.Min)) {
                 Box(
@@ -58,10 +62,11 @@ fun AppCard(
         } else {
             content()
         }
+        }
     }
 
     if (onClick != null) {
-        Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors, elevation = elevation, border = border) {
+        Card(onClick = onClick, modifier = modifier.pressScale(), shape = shape, colors = colors, elevation = elevation, border = border) {
             body()
         }
     } else {

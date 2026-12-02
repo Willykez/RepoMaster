@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.remote
 
+import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import androidx.compose.foundation.layout.*
@@ -162,7 +163,7 @@ fun RemoteScreen(repoId: Long, onBack: () -> Unit, vm: RemoteViewModel = viewMod
     }
 
     if (showAdd) {
-        AlertDialog(onDismissRequest = { showAdd = false },
+        GlassAlertDialog(onDismissRequest = { showAdd = false },
             title = { Text("Add Remote") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,7 +177,7 @@ fun RemoteScreen(repoId: Long, onBack: () -> Unit, vm: RemoteViewModel = viewMod
 
     remoteToEdit?.let { r ->
         var editUrl by remember(r) { mutableStateOf(r.fetchUrl) }
-        AlertDialog(onDismissRequest = { remoteToEdit = null },
+        GlassAlertDialog(onDismissRequest = { remoteToEdit = null },
             title = { Text("Edit ${r.name}") },
             text = { OutlinedTextField(value = editUrl, onValueChange = { editUrl = it }, label = { Text("URL") }, modifier = Modifier.fillMaxWidth()) },
             confirmButton = { TextButton(onClick = { vm.setUrl(r.name, editUrl); remoteToEdit = null }) { Text("Save") } },

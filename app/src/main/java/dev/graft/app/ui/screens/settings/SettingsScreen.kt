@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.settings
 
+import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassSheet
 import android.Manifest
 import androidx.compose.ui.graphics.Color
@@ -290,7 +291,7 @@ private fun AutomationDialog(
     onDismiss: () -> Unit,
 ) {
     var working by remember(selectedIds) { mutableStateOf(selectedIds) }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Auto-commit \u0026 push") },
         text = {
@@ -352,7 +353,7 @@ private fun SyncIntervalDialog(currentMinutes: Long, onSave: (Long) -> Unit, onD
     var minutes by remember { mutableStateOf(currentMinutes) }
     val presets = listOf(15L, 30L, 45L, 60L, 90L, 120L)
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Check every") },
         text = {
@@ -404,7 +405,7 @@ private fun formatBytes(bytes: Long): String = when {
 private fun GitIdentityDialog(state: SettingsUiState, onSave: (String, String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(state.authorName) }
     var email by remember { mutableStateOf(state.authorEmail) }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Git identity") },
         text = {
@@ -432,7 +433,7 @@ private fun GitIdentityDialog(state: SettingsUiState, onSave: (String, String) -
  */
 @Composable
 private fun StorageModeDialog(current: RepoStorage.Mode, onSelect: (RepoStorage.Mode) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Storage location") },
         text = {
@@ -569,7 +570,7 @@ private fun AppearanceSheetContent(context: android.content.Context) {
     }
 
     if (showCustomDialog) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showCustomDialog = false },
             title = { Text("Custom color") },
             text = {

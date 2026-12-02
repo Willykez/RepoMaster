@@ -2,6 +2,15 @@
 
 package dev.graft.app.ui.components
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
@@ -68,9 +77,16 @@ fun BlurBehindWindow(radius: Dp = 40.dp) {
     }
 }
 
+/** How many glass sheets are open. The app screen behind them blurs while this is above zero. */
+object SheetBlur {
+    var openSheets by mutableIntStateOf(0)
+}
+
 /**
- * A glass bottom sheet: the app behind it is really blurred, the surface is a light tint with a
- * sheen that fades downward, and the top edge is lit. Without window blur it stays mostly opaque.
+ * A glass bottom sheet. The sheet's own surface is transparent and everything is drawn on our own
+ * panel inside it, so the lit rounded edge always hugs the visible sheet and moves with it. (Putting
+ * the edge on the sheet's outer modifier left it behind at the top while the sheet slid up.)
+ * The screen behind blurs through [SheetBlur], which works on every Android 12+ phone.
  */
 @Composable
 fun GlassSheet(
@@ -82,22 +98,30 @@ fun GlassSheet(
 ) {
     val shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     val colors = MaterialTheme.colorScheme
-    val blurred = rememberWindowBlurSupported()
+    DisposableEffect(Unit) {
+        SheetBlur.openSheets++
+        onDispose { SheetBlur.openSheets-- }
+    }
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = modifier.glassEdge(shape, 1.6f),
+        modifier = modifier,
         sheetState = sheetState,
         shape = shape,
-        containerColor = colors.surfaceContainer.copy(alpha = if (blurred) 0.58f else 0.96f),
-        scrimColor = Color.Black.copy(alpha = 0.12f),
+        containerColor = Color.Transparent,
+        scrimColor = Color.Black.copy(alpha = 0.10f),
         tonalElevation = 0.dp,
-        dragHandle = dragHandle,
+        dragHandle = null,
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
-        if (blurred) BlurBehindWindow()
         Column(
-            Modifier.background(Brush.verticalGradient(listOf(colors.surfaceBright.copy(alpha = 0.40f), Color.Transparent))),
-            content = content,
-        )
+            Modifier
+                .fillMaxWidth()
+                .glassPanel(shape, base = colors.surfaceContainer, baseAlpha = 0.88f, sheenAlpha = 0.80f, edge = 1.6f)
+                .navigationBarsPadding(),
+        ) {
+            Box(Modifier.align(Alignment.CenterHorizontally)) { dragHandle?.invoke() }
+            content()
+        }
     }
 }
 
@@ -109,6 +133,6 @@ fun GlassSheet(
 fun GlassMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     if (!expanded) return
     GlassSheet(onDismissRequest) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp), content = content)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp), content = content)
     }
 }

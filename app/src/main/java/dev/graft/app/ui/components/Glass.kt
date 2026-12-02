@@ -1,5 +1,8 @@
 package dev.graft.app.ui.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -55,4 +58,22 @@ fun Modifier.pressScale(pressedScale: Float = 0.97f): Modifier = composed {
 fun rememberTick(): () -> Unit {
     val haptics = LocalHapticFeedback.current
     return remember(haptics) { { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
+}
+
+/**
+ * The shared glass look: a soft gradient that brightens toward the top, clipped to [shape], with a
+ * lit edge. The bottom bar, sheets, dialogs and cards all use this so they match.
+ */
+@Composable
+fun Modifier.glassPanel(
+    shape: Shape,
+    base: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    baseAlpha: Float = 0.97f,
+    sheenAlpha: Float = 0.92f,
+    edge: Float = 1.4f,
+): Modifier {
+    val c = MaterialTheme.colorScheme
+    return clip(shape)
+        .background(Brush.verticalGradient(listOf(c.surfaceBright.copy(alpha = sheenAlpha), base.copy(alpha = baseAlpha))))
+        .glassEdge(shape, edge)
 }

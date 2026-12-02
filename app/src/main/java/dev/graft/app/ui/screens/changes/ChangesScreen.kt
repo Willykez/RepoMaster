@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.changes
 
+import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassSheet
 import dev.graft.app.ui.components.GlassMenu
 import androidx.compose.animation.AnimatedVisibility
@@ -801,7 +802,7 @@ private fun CommitBar(
     if (showTemplateEditor) {
         var prefix by remember { mutableStateOf(template.prefix) }
         var footer by remember { mutableStateOf(template.footer) }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showTemplateEditor = false },
             title = { Text("Commit template") },
             text = {
