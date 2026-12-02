@@ -2,11 +2,6 @@ package dev.graft.app.ui.navigation
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import dev.graft.app.ui.components.liquidActive
-import dev.graft.app.ui.components.liquidGlass
-import dev.graft.app.ui.components.liquidSource
 import dev.graft.app.ui.components.glassEdge
 import dev.graft.app.ui.components.rememberTick
 import androidx.compose.ui.unit.dp
@@ -102,7 +97,6 @@ fun GraftApp() {
         }
     }
 
-    val liquidLayer = rememberGraphicsLayer()
     Scaffold(
         // Inner screens each own a Scaffold and handle the status bar themselves; the shell only
         // reserves room for its bar. Without this, system-bar insets get applied twice.
@@ -115,37 +109,35 @@ fun GraftApp() {
                     TransferBanner(tasks = transfers, onClick = { nav.navigate(Routes.TRANSFERS) { launchSingleTop = true } })
                 }
                 when {
-                    homeTab != null -> HomeBar(selected = homeTab, onSelect = { nav.navigateHomeTab(it) }, layer = liquidLayer)
+                    homeTab != null -> HomeBar(selected = homeTab, onSelect = { nav.navigateHomeTab(it) })
                     repoTab != null && currentRepoId != null -> RepoBar(
                         repoId = currentRepoId,
                         selected = repoTab,
                         onSelect = { nav.navigateRepoTab(currentRepoId, it) },
-                        layer = liquidLayer,
                     )
                 }
             }
         },
     ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding).liquidSource(liquidLayer, MaterialTheme.colorScheme.background)) {
+        Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)) {
             AppNavHost(nav)
         }
     }
 }
 
 @Composable
-private fun HomeBar(selected: HomeTab, onSelect: (HomeTab) -> Unit, layer: GraphicsLayer) {
+private fun HomeBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
     val tabs = HomeTab.entries
     LiquidTabBar(
         tabs = tabs.map { it.icon to it.label },
         selectedIndex = tabs.indexOf(selected),
         badges = emptyList(),
         onSelect = { onSelect(tabs[it]) },
-        layer = layer,
     )
 }
 
 @Composable
-private fun RepoBar(repoId: Long, selected: RepoTab, onSelect: (RepoTab) -> Unit, layer: GraphicsLayer) {
+private fun RepoBar(repoId: Long, selected: RepoTab, onSelect: (RepoTab) -> Unit) {
     val counts by RepoStatusStore.changeCounts.collectAsState()
     val tabs = RepoTab.entries
     LiquidTabBar(
@@ -153,7 +145,6 @@ private fun RepoBar(repoId: Long, selected: RepoTab, onSelect: (RepoTab) -> Unit
         selectedIndex = tabs.indexOf(selected),
         badges = tabs.map { if (it == RepoTab.CHANGES) counts[repoId] ?: 0 else 0 },
         onSelect = { onSelect(tabs[it]) },
-        layer = layer,
     )
 }
 
@@ -211,7 +202,6 @@ private fun AskNotificationPermissionOnFirstTransfer(hasActiveTransfer: Boolean)
 
 /** Floating pill-shaped bottom bar, as in OctoGit. */
 @Composable
-internal fun Modifier.capsule(layer: GraphicsLayer): Modifier =
+internal fun Modifier.capsule(): Modifier =
     navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)
-        .liquidGlass(layer, cornerRadius = 40.dp, shift = 120.dp)
         .clip(RoundedCornerShape(50)).glassEdge(RoundedCornerShape(50), 1.4f)

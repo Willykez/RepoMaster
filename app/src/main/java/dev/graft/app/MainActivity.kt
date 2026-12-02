@@ -19,7 +19,6 @@ import dev.graft.app.ui.screens.onboarding.SplashScreen
 import dev.graft.app.ui.screens.onboarding.Tutorial
 import dev.graft.app.ui.components.CrashDialogHost
 import dev.graft.app.ui.components.CrashReporter
-import dev.graft.app.ui.components.LiquidPrefs
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,12 +30,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         CrashReporter.install(this)
-        LiquidPrefs.load(this)
         val lastCrash = CrashReporter.take(this)
-        // After any crash, start with the newest drawing code off; Settings, Effects turns it back on.
-        if (lastCrash != null) {
-            LiquidPrefs.set(this, false)
-        }
         Tutorial.init(this)
 
         setContent {

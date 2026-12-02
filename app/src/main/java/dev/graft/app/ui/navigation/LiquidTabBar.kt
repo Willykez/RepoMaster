@@ -15,15 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.unit.dp
-import dev.graft.app.ui.components.liquidActive
 import dev.graft.app.ui.components.rememberTick
 import dev.graft.app.ui.glass.DampedDragAnimation
 import kotlin.math.roundToInt
@@ -38,7 +36,6 @@ internal fun LiquidTabBar(
     selectedIndex: Int,
     badges: List<Int>,
     onSelect: (Int) -> Unit,
-    layer: GraphicsLayer,
 ) {
     val tick = rememberTick()
     val scope = rememberCoroutineScope()
@@ -89,9 +86,16 @@ internal fun LiquidTabBar(
 
     Box(
         Modifier
-            .capsule(layer)
+            .capsule()
             .height(64.dp)
-            .then(if (liquidActive()) Modifier else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.92f),
+                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f),
+                    ),
+                ),
+            )
             .then(damped.modifier)
             .onSizeChanged { tabWidth = it.width.toFloat() / count },
     ) {
