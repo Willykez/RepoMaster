@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -70,10 +71,13 @@ half4 main(float2 p) {
 """
 
 /** Marks the content that glass elements should show through. */
-fun Modifier.liquidSource(layer: GraphicsLayer): Modifier = drawWithContent {
+fun Modifier.liquidSource(layer: GraphicsLayer, background: Color): Modifier = drawWithContent {
     // Explicit density/size: a DrawScope is itself a Density, and handing a scope to its own layer
     // made getDensity() call itself until the stack overflowed.
     layer.record(Density(density, fontScale), layoutDirection, IntSize(size.width.toInt(), size.height.toInt())) {
+        // Screens draw on a transparent area; the theme background lives outside this layer. Without
+        // it the glass samples empty pixels and renders as a black pill in light mode.
+        drawRect(background)
         this@drawWithContent.drawContent()
     }
     drawLayer(layer)

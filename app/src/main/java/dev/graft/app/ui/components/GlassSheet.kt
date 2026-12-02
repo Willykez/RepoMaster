@@ -2,6 +2,9 @@
 
 package dev.graft.app.ui.components
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.background
 import android.os.Build
 import android.view.WindowManager
 import androidx.compose.foundation.layout.Column
@@ -27,26 +30,47 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 
+/** True when Android 12+ can blur behind a window and the user has not turned that off. */
+@Composable
+fun rememberWindowBlurSupported(): Boolean {
+    val context = LocalContext.current
+    return remember {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            context.getSystemService(WindowManager::class.java)?.isCrossWindowBlurEnabled == true
+    }
+}
+
 /**
- * Asks Android (12+) to blur whatever is behind this dialog's window. This is the system's own
- * blur, so it is real, not a fake gradient. Where the device has cross-window blur switched off
- * (battery saver, some low-end phones) it quietly does nothing and the sheet is just translucent.
+ * Asks Android (12+) to blur whatever is behind this window. In Material3 1.3 the bottom sheet is
+ * not a Dialog but a view added straight to the WindowManager, so the earlier Dialog-only code never
+ * ran and nothing was blurred. This handles both cases.
  */
 @Composable
-fun BlurBehindWindow(radius: Dp = 32.dp) {
+fun BlurBehindWindow(radius: Dp = 40.dp) {
     val view = LocalView.current
     val px = with(LocalDensity.current) { radius.roundToPx() }
     SideEffect {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
-            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            window.attributes = window.attributes.also { it.blurBehindRadius = px }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@SideEffect
+        val dialogWindow = (view.parent as? DialogWindowProvider)?.window
+        if (dialogWindow != null) {
+            dialogWindow.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            dialogWindow.attributes = dialogWindow.attributes.also { it.blurBehindRadius = px }
+            return@SideEffect
+        }
+        val root = view.rootView
+        val params = root.layoutParams as? WindowManager.LayoutParams ?: return@SideEffect
+        if (params.blurBehindRadius != px) {
+            params.flags = params.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+            params.blurBehindRadius = px
+            runCatching { view.context.getSystemService(WindowManager::class.java).updateViewLayout(root, params) }
         }
     }
 }
 
-/** A frosted-glass bottom sheet: translucent surface over a blurred app. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * A glass bottom sheet: the app behind it is really blurred, the surface is a light tint with a
+ * sheen that fades downward, and the top edge is lit. Without window blur it stays mostly opaque.
+ */
 @Composable
 fun GlassSheet(
     onDismissRequest: () -> Unit,
@@ -55,17 +79,24 @@ fun GlassSheet(
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+    val colors = MaterialTheme.colorScheme
+    val blurred = rememberWindowBlurSupported()
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
+        modifier = modifier.glassEdge(shape, 1.6f),
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.78f),
-        scrimColor = Color.Black.copy(alpha = 0.2f),
+        shape = shape,
+        containerColor = colors.surfaceContainer.copy(alpha = if (blurred) 0.58f else 0.96f),
+        scrimColor = Color.Black.copy(alpha = 0.12f),
+        tonalElevation = 0.dp,
         dragHandle = dragHandle,
     ) {
-        BlurBehindWindow()
-        content()
+        if (blurred) BlurBehindWindow()
+        Column(
+            Modifier.background(Brush.verticalGradient(listOf(colors.surfaceBright.copy(alpha = 0.40f), Color.Transparent))),
+            content = content,
+        )
     }
 }
 

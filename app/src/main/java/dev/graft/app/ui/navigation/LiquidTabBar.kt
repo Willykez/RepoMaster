@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.unit.dp
 import dev.graft.app.ui.components.liquidActive
 import dev.graft.app.ui.components.rememberTick
@@ -46,6 +47,10 @@ internal fun LiquidTabBar(
     val current by rememberUpdatedState(selectedIndex)
     val selected by rememberUpdatedState(onSelect)
     val lastIndex = (count - 1).toFloat()
+    val slop = LocalViewConfiguration.current.touchSlop
+    // A tap and a drag both arrive as a gesture. Only a real drag may use fling momentum; otherwise
+    // the thumb's own jump to the tapped tab was read as a fling and carried it to the far end.
+    val gesture = remember { object { var downIndex = 0; var moved = 0f } }
 
     val damped = remember(count) {
         DampedDragAnimation(
@@ -55,14 +60,25 @@ internal fun LiquidTabBar(
             visibilityThreshold = 0.001f,
             initialScale = 1f,
             pressedScale = 78f / 56f,
-            onDragStarted = { pos -> updateValue((pos.x / tabWidth).toInt().coerceIn(0, count - 1).toFloat()) },
+            onDragStarted = { pos ->
+                gesture.downIndex = (pos.x / tabWidth).toInt().coerceIn(0, count - 1)
+                gesture.moved = 0f
+                updateValue(gesture.downIndex.toFloat())
+            },
             onDragStopped = {
-                val predicted = targetValue + velocity * lastIndex.coerceAtLeast(1f) * 0.22f
-                val target = predicted.roundToInt().coerceIn(0, count - 1)
+                val target = if (gesture.moved < slop) {
+                    gesture.downIndex
+                } else {
+                    val flick = (velocity * lastIndex.coerceAtLeast(1f) * 0.22f).coerceIn(-1f, 1f)
+                    (targetValue + flick).roundToInt().coerceIn(0, count - 1)
+                }
                 if (target != current) { tick(); selected(target) }
                 updateValue(target.toFloat())
             },
-            onDrag = { _, drag -> updateValue((targetValue + drag.x / tabWidth).coerceIn(0f, lastIndex)) },
+            onDrag = { _, drag ->
+                gesture.moved += kotlin.math.abs(drag.x)
+                updateValue((targetValue + drag.x / tabWidth).coerceIn(0f, lastIndex))
+            },
         )
     }
     // Keeps the thumb in step when the route changes from somewhere else (back button, links).

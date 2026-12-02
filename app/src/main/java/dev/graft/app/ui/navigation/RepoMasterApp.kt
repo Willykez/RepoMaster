@@ -126,7 +126,7 @@ fun GraftApp() {
             }
         },
     ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding).liquidSource(liquidLayer)) {
+        Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding).liquidSource(liquidLayer, MaterialTheme.colorScheme.background)) {
             AppNavHost(nav)
         }
     }
