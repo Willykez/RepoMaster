@@ -5,7 +5,6 @@ import dev.graft.app.ui.components.GlassMenu
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import dev.graft.app.ui.screens.online.OnlineBrowser
-import dev.graft.app.ui.screens.notifications.NotificationsSheet
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,9 +31,6 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
     var showCreateDialog by remember { mutableStateOf(false) }
     var browsing by rememberSaveable { mutableStateOf<String?>(null) }
     browsing?.let { OnlineBrowser(it, vm.selectedToken(), onClose = { browsing = null }) }
-
-    var showNotifications by rememberSaveable { mutableStateOf(false) }
-    if (showNotifications) NotificationsSheet(vm.selectedToken(), onClose = { showNotifications = false })
 
     LaunchedEffect(state.message) { state.message?.let { snack.showSnackbar(it); vm.dismissMessage() } }
 
@@ -74,11 +70,6 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
                     Icon(Icons.Filled.Person, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("My Repos")
-                }
-                OutlinedButton(onClick = { showNotifications = true }, enabled = state.credentials.isNotEmpty()) {
-                    Icon(Icons.Filled.Notifications, null, Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Inbox")
                 }
 
                 Spacer(Modifier.weight(1f))
