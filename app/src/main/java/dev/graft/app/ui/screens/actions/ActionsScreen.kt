@@ -1,5 +1,12 @@
 package dev.graft.app.ui.screens.actions
 
+import dev.graft.app.data.DownloadSaver
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.FolderZip
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.itemsIndexed
 import android.app.Application
 import android.content.Context
 import android.widget.Toast
@@ -91,6 +98,7 @@ data class ActionsUiState(
     val artifactsByRun: Map<Long, List<WorkflowArtifact>> = emptyMap(),
     val loadingArtifactsForRun: Long? = null,
     val installingArtifactId: Long? = null,
+    val downloadingArtifactId: Long? = null,
     val pullRequests: List<PullRequest> = emptyList(),
     val prLoading: Boolean = false,
     val prLoaded: Boolean = false,
@@ -187,6 +195,25 @@ class ActionsViewModel(app: Application) : AndroidViewModel(app) {
      * possible/appropriate, so this stays a pure suspend function and [ActionsScreen] fires
      * the Intent from the result.
      */
+    /** Downloads an artifact's zip into the phone's Download/RepoMaster folder. */
+    fun saveArtifact(context: Context, artifact: WorkflowArtifact) {
+        val fn = fullName ?: return
+        val tk = token ?: return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(downloadingArtifactId = artifact.id)
+            when (val dl = GitHubApi.downloadArtifactZip(fn, artifact.id, tk)) {
+                is GitHubResult.Error -> _state.value = _state.value.copy(downloadingArtifactId = null, message = dl.message)
+                is GitHubResult.Success -> {
+                    val saved = runCatching { DownloadSaver.save(context, "${artifact.name}.zip", "application/zip", dl.data) }
+                    _state.value = _state.value.copy(
+                        downloadingArtifactId = null,
+                        message = saved.fold({ "Saved to $it" }, { "Couldn't save: ${it.message}" }),
+                    )
+                }
+            }
+        }
+    }
+
     fun installArtifact(context: Context, runId: Long, artifact: WorkflowArtifact, onIntentReady: (android.content.Intent) -> Unit) {
         val fn = fullName ?: return
         val tk = token ?: return
@@ -222,11 +249,17 @@ class ActionsViewModel(app: Application) : AndroidViewModel(app) {
             when (val r = GitHubApi.listJobsForRun(fn, runId, tk)) {
                 is GitHubResult.Error ->
                     _state.value = _state.value.copy(loadingJobsForRun = null, message = "GitHub: ${r.message}")
-                is GitHubResult.Success ->
+                is GitHubResult.Success -> {
                     _state.value = _state.value.copy(
                         loadingJobsForRun = null,
                         jobsByRun = _state.value.jobsByRun + (runId to r.data),
                     )
+                    // Open the first failed job's log straight away: that is what people came to read.
+                    r.data.firstOrNull { it.conclusion != null && it.conclusion in FAILED_CONCLUSIONS }?.let { failed ->
+                        _state.value = _state.value.copy(expandedLogJobId = failed.id)
+                        if (failed.id !in _state.value.logsByJob) loadLogs(failed.id)
+                    }
+                }
             }
         }
     }
@@ -248,9 +281,9 @@ class ActionsViewModel(app: Application) : AndroidViewModel(app) {
                 is GitHubResult.Success ->
                     _state.value = _state.value.copy(
                         loadingLogsForJob = null,
-                        // Cap what we hold/display — full CI logs can run into the megabytes,
-                        // and the tail is what has the actual failure almost always anyway.
-                        logsByJob = _state.value.logsByJob + (jobId to r.data.takeLast(20_000)),
+                        // Keep a generous tail (the old 20,000-character cut often dropped the real
+                        // error); the screen finds the errors and shows them first.
+                        logsByJob = _state.value.logsByJob + (jobId to r.data.takeLast(600_000)),
                     )
             }
         }
@@ -375,11 +408,13 @@ fun ActionsScreen(repoId: Long, onBack: () -> Unit, vm: ActionsViewModel = viewM
                                 artifacts = state.artifactsByRun[run.id],
                                 loadingArtifacts = state.loadingArtifactsForRun == run.id,
                                 installingArtifactId = state.installingArtifactId,
+                                downloadingArtifactId = state.downloadingArtifactId,
                                 onToggle = { vm.toggleRun(run.id) },
                                 onToggleLogs = { jobId -> vm.toggleLogs(jobId) },
                                 onRerun = { vm.rerun(run.id) },
                                 onRerunFailed = { vm.rerunFailedJobs(run.id) },
                                 onCancel = { vm.cancel(run.id) },
+                                onSave = { artifact -> vm.saveArtifact(context, artifact) },
                                 onInstall = { artifact ->
                                     vm.installArtifact(context, run.id, artifact) { intent ->
                                         try {
@@ -495,12 +530,14 @@ private fun RunCard(
     artifacts: List<WorkflowArtifact>?,
     loadingArtifacts: Boolean,
     installingArtifactId: Long?,
+    downloadingArtifactId: Long?,
     onToggle: () -> Unit,
     onToggleLogs: (Long) -> Unit,
     onRerun: () -> Unit,
     onRerunFailed: () -> Unit,
     onCancel: () -> Unit,
     onInstall: (WorkflowArtifact) -> Unit,
+    onSave: (WorkflowArtifact) -> Unit,
 ) {
     val color = statusColor(run.status, run.conclusion)
     val label = statusLabel(run.status, run.conclusion)
@@ -575,6 +612,7 @@ private fun RunCard(
                         jobs?.forEach { job ->
                             JobRow(
                                 job = job,
+                                header = "Run: ${run.displayTitle}\nWorkflow: ${run.name}\nBranch: ${run.headBranch} @ ${run.headSha.take(7)}\nResult: ${statusLabel(run.status, run.conclusion)}",
                                 logExpanded = expandedLogJobId == job.id,
                                 log = logsByJob[job.id],
                                 loadingLog = loadingLogsForJob == job.id,
@@ -594,17 +632,18 @@ private fun RunCard(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
                             Text(
-                                "Build outputs",
+                                "Downloads (${artifacts.size})",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 6.dp),
                             )
                             artifacts.forEach { artifact ->
-                                ArtifactRow(
+                                ArtifactCard(
                                     artifact = artifact,
-                                    installing = installingArtifactId == artifact.id,
+                                    busy = installingArtifactId == artifact.id || downloadingArtifactId == artifact.id,
                                     onInstall = { onInstall(artifact) },
+                                    onSave = { onSave(artifact) },
                                 )
                             }
                         }
@@ -616,30 +655,54 @@ private fun RunCard(
 }
 
 @Composable
-private fun ArtifactRow(artifact: WorkflowArtifact, installing: Boolean, onInstall: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun ArtifactCard(artifact: WorkflowArtifact, busy: Boolean, onInstall: () -> Unit, onSave: () -> Unit) {
+    val lower = artifact.name.lowercase()
+    val looksLikeApk = "apk" in lower || "release" in lower || "debug" in lower
+    val icon = when {
+        looksLikeApk -> Icons.Filled.Android
+        "log" in lower || "report" in lower || "test" in lower -> Icons.Filled.Description
+        else -> Icons.Filled.FolderZip
+    }
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
     ) {
-        Icon(
-            if (artifact.expired) Icons.Filled.HourglassEmpty else Icons.Filled.GetApp,
-            null,
-            tint = if (artifact.expired) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f)) {
-            Text(artifact.name, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-            Text(
-                if (artifact.expired) "Expired" else formatArtifactSize(artifact.sizeInBytes),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        when {
-            installing -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-            artifact.expired -> Unit // no action offered — GitHub has already deleted the archive
-            else -> TextButton(onClick = onInstall) { Text("Install") }
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.small),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(artifact.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                    Text(
+                        (if (looksLikeApk) "App build" else "Files") + "  ·  " +
+                            if (artifact.expired) "Expired on GitHub" else formatArtifactSize(artifact.sizeInBytes),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            when {
+                busy -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                artifact.expired -> Unit // GitHub has already deleted the archive
+                else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (looksLikeApk) Button(onClick = onInstall) {
+                        Icon(Icons.Filled.GetApp, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Install")
+                    } else OutlinedButton(onClick = onInstall) { Text("Install") }
+                    FilledTonalButton(onClick = onSave) {
+                        Icon(Icons.Filled.Download, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Save to Downloads")
+                    }
+                }
+            }
         }
     }
 }
@@ -650,11 +713,16 @@ private fun formatArtifactSize(bytes: Long): String = when {
     else -> "$bytes B"
 }
 
+private fun isFailed(conclusion: String?) = conclusion != null && conclusion in FAILED_CONCLUSIONS
+
 @Composable
-private fun JobRow(job: WorkflowJob, logExpanded: Boolean, log: String?, loadingLog: Boolean, onToggleLogs: () -> Unit) {
+private fun JobRow(
+    job: WorkflowJob, header: String, logExpanded: Boolean, log: String?, loadingLog: Boolean, onToggleLogs: () -> Unit,
+) {
     val color = statusColor(job.status, job.conclusion)
     val label = statusLabel(job.status, job.conclusion)
     val canViewLogs = job.status == "completed"
+    val failedStep = job.steps.firstOrNull { isFailed(it.conclusion) }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
         Row(
@@ -676,6 +744,13 @@ private fun JobRow(job: WorkflowJob, logExpanded: Boolean, log: String?, loading
                 )
             }
         }
+        if (failedStep != null) {
+            Text(
+                "Failed at: ${failedStep.name}", color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 22.dp, bottom = 4.dp),
+            )
+        }
         if (job.steps.isNotEmpty()) {
             Column(Modifier.padding(start = 22.dp, bottom = 4.dp)) {
                 job.steps.forEach { step -> StepRow(step) }
@@ -686,13 +761,18 @@ private fun JobRow(job: WorkflowJob, logExpanded: Boolean, log: String?, loading
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
-            LogPanel(log, loadingLog)
+            LogViewer(
+                log, loadingLog,
+                header + "\nJob: ${job.name}" + (failedStep?.let { "\nFailed step: ${it.name}" } ?: ""),
+                fileName = job.name.replace(Regex("[^A-Za-z0-9._-]+"), "-") + "-log.txt",
+            )
         }
     }
 }
 
 @Composable
 private fun StepRow(step: WorkflowStep) {
+    val failed = isFailed(step.conclusion)
     val color = statusColor(step.status, step.conclusion)
     Row(
         Modifier.fillMaxWidth().padding(vertical = 3.dp),
@@ -703,19 +783,28 @@ private fun StepRow(step: WorkflowStep) {
         Text(
             step.name,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = if (failed) FontWeight.Bold else FontWeight.Normal,
+            color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             modifier = Modifier.weight(1f),
         )
     }
 }
 
+/** Errors first, full log second, and one tap to copy whichever you need (or a ready-made report). */
 @Composable
-private fun LogPanel(log: String?, loading: Boolean) {
+private fun LogViewer(log: String?, loading: Boolean, header: String, fileName: String) {
+    val saveScope = rememberCoroutineScope()
+    val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    val errorColor = MaterialTheme.colorScheme.error
+    fun copy(what: String, text: String) {
+        clipboard.setText(AnnotatedString(text))
+        Toast.makeText(context, "$what copied", Toast.LENGTH_SHORT).show()
+    }
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = MaterialTheme.shapes.small,
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
     ) {
         Column(Modifier.padding(10.dp)) {
@@ -726,28 +815,63 @@ private fun LogPanel(log: String?, loading: Boolean) {
             } else if (log.isNullOrBlank()) {
                 Text("No log output", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                SelectionContainer {
-                    Text(
-                        log,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        lineHeight = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        softWrap = false,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 260.dp)
-                            .verticalScroll(rememberScrollState())
-                            .horizontalScroll(rememberScrollState()),
-                    )
+                val lines = remember(log) { LogAnalysis.lines(log) }
+                val errors = remember(lines) { LogAnalysis.errors(lines) }
+                var tab by remember(log) { mutableIntStateOf(if (errors.isNotEmpty()) 0 else 1) }
+                val errorsText = errors.joinToString("\n")
+                val report = header + "\n\nErrors:\n" + (if (errors.isEmpty()) "(none detected)" else errorsText)
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = tab == 0, onClick = { tab = 0 }, label = { Text("Errors (${errors.size})") })
+                    FilterChip(selected = tab == 1, onClick = { tab = 1 }, label = { Text("Full log (${lines.size})") })
                 }
-                Spacer(Modifier.height(6.dp))
-                TextButton(onClick = { clipboard.setText(AnnotatedString(log)) }) { Text("Copy full log") }
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(onClick = { copy("Error report", report) }) { Text("Copy report") }
+                    FilledTonalButton(enabled = errors.isNotEmpty(), onClick = { copy("Errors", errorsText) }) { Text("Copy errors") }
+                    FilledTonalButton(onClick = { copy("Full log", lines.joinToString("\n") { it.text }) }) { Text("Copy full log") }
+                    FilledTonalButton(onClick = {
+                        saveScope.launch {
+                            val saved = runCatching {
+                                DownloadSaver.save(context, fileName, "text/plain", lines.joinToString("\n") { it.text }.toByteArray())
+                            }
+                            Toast.makeText(context, saved.fold({ "Saved to $it" }, { "Couldn't save: ${it.message}" }), Toast.LENGTH_LONG).show()
+                        }
+                    }) { Text("Save log file") }
+                }
+                if (tab == 0) {
+                    if (errors.isEmpty()) {
+                        Text("No error lines detected. Check the full log.", style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        SelectionContainer {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                errors.forEach {
+                                    Text(
+                                        it, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = errorColor,
+                                        modifier = Modifier.fillMaxWidth()
+                                            .background(errorColor.copy(alpha = 0.10f), MaterialTheme.shapes.small).padding(8.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+                        itemsIndexed(lines) { _, l ->
+                            Text(
+                                "${l.number}  ${l.text}", fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp,
+                                color = if (l.isError) errorColor else MaterialTheme.colorScheme.onSurface,
+                                modifier = if (l.isError) Modifier.fillMaxWidth().background(errorColor.copy(alpha = 0.10f)) else Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
-
 
 private val FAILED_CONCLUSIONS = setOf("failure", "timed_out", "startup_failure", "action_required")
 
