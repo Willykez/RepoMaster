@@ -4,6 +4,7 @@ import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import dev.graft.app.ui.screens.online.NotificationsSheet
 import dev.graft.app.ui.screens.online.OnlineBrowser
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,12 +32,23 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
     var showCreateDialog by remember { mutableStateOf(false) }
     var browsing by rememberSaveable { mutableStateOf<String?>(null) }
     browsing?.let { OnlineBrowser(it, vm.selectedToken(), onClose = { browsing = null }) }
+    var showNotifications by rememberSaveable { mutableStateOf(false) }
+    if (showNotifications) NotificationsSheet(vm.selectedToken(), onClose = { showNotifications = false })
 
     LaunchedEffect(state.message) { state.message?.let { snack.showSnackbar(it); vm.dismissMessage() } }
 
     Scaffold(
         topBar = {
-            dev.graft.app.ui.components.ScreenTopBar(title = "Discover", onBack = onBack)
+            dev.graft.app.ui.components.ScreenTopBar(
+                title = "Discover",
+                onBack = onBack,
+                actions = {
+                    // Also in the top bar, so the inbox is visible without scrolling past the search row.
+                    IconButton(onClick = { showNotifications = true }, enabled = state.credentials.isNotEmpty()) {
+                        Icon(Icons.Filled.Notifications, "Inbox")
+                    }
+                },
+            )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -70,6 +82,11 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
                     Icon(Icons.Filled.Person, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("My Repos")
+                }
+                OutlinedButton(onClick = { showNotifications = true }, enabled = state.credentials.isNotEmpty()) {
+                    Icon(Icons.Filled.Notifications, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Inbox")
                 }
 
                 Spacer(Modifier.weight(1f))
