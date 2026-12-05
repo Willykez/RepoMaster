@@ -3,6 +3,11 @@ package dev.graft.app.ui.navigation
 // The press-and-drag tab behaviour below follows LiquidGlassBar (wzhdgithub, GPL-3.0-or-later,
 // itself derived from KernelSU, Miuix and Kyant0/AndroidLiquidGlass). See NOTICE-GLASS.md.
 
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -42,7 +47,7 @@ internal fun LiquidTabBar(
     val count = tabs.size
     var tabWidth by remember { mutableFloatStateOf(1f) }
     val current by rememberUpdatedState(selectedIndex)
-    val selected by rememberUpdatedState(onSelect)
+    val select by rememberUpdatedState(onSelect)
     val lastIndex = (count - 1).toFloat()
     val slop = LocalViewConfiguration.current.touchSlop
     // A tap and a drag both arrive as a gesture. Only a real drag may use fling momentum; otherwise
@@ -69,7 +74,7 @@ internal fun LiquidTabBar(
                     val flick = (velocity * lastIndex.coerceAtLeast(1f) * 0.22f).coerceIn(-1f, 1f)
                     (targetValue + flick).roundToInt().coerceIn(0, count - 1)
                 }
-                if (target != current) { tick(); selected(target) }
+                if (target != current) { tick(); select(target) }
                 updateValue(target.toFloat())
             },
             onDrag = { _, drag ->
@@ -116,7 +121,15 @@ internal fun LiquidTabBar(
         Row(Modifier.fillMaxSize()) {
             tabs.forEachIndexed { i, (icon, label) ->
                 val tint = if (shown == i) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.Center, Alignment.CenterHorizontally) {
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {
+                        // The touch handling is custom, so screen readers need these to select a tab.
+                        role = Role.Tab
+                        this.selected = shown == i
+                        onClick(label = "Open $label") { if (i != current) { tick(); select(i) }; true }
+                    },
+                    Arrangement.Center, Alignment.CenterHorizontally,
+                ) {
                     BadgedBox(badge = {
                         val n = badges.getOrElse(i) { 0 }
                         if (n > 0) Badge { Text(if (n > 99) "99+" else n.toString()) }

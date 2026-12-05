@@ -1,5 +1,9 @@
 package dev.graft.app.ui.screens.credential
 
+import dev.graft.app.data.github.describe
+import dev.graft.app.data.github.TokenHealthChecker
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import dev.graft.app.ui.components.GlassSheet
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -140,6 +144,17 @@ private fun CredentialCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    var report by remember { mutableStateOf<String?>(null) }
+    report?.let { text ->
+        dev.graft.app.ui.components.GlassAlertDialog(
+            onDismissRequest = { report = null },
+            title = { Text("Token check: ${credential.name}") },
+            text = { Text(text) },
+            confirmButton = { TextButton(onClick = { report = null }) { Text("Close") } },
+        )
+    }
     AppCard(
         accent = MaterialTheme.colorScheme.primary,
         modifier = Modifier.fillMaxWidth()
@@ -163,6 +178,16 @@ private fun CredentialCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            TextButton(
+                enabled = !checking,
+                onClick = {
+                    checking = true
+                    scope.launch {
+                        report = TokenHealthChecker.check(credential.token).describe()
+                        checking = false
+                    }
+                },
+            ) { Text(if (checking) "Checking…" else "Check") }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
             }

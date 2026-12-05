@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.actions
 
+import android.content.Intent
 import dev.graft.app.data.DownloadSaver
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Description
@@ -830,6 +831,14 @@ private fun LogViewer(log: String?, loading: Boolean, header: String, fileName: 
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Button(onClick = { copy("Error report", report) }) { Text("Copy report") }
+                    FilledTonalButton(onClick = {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "Actions error report")
+                            putExtra(Intent.EXTRA_TEXT, report)
+                        }
+                        context.startActivity(Intent.createChooser(send, "Share error report"))
+                    }) { Text("Share") }
                     FilledTonalButton(enabled = errors.isNotEmpty(), onClick = { copy("Errors", errorsText) }) { Text("Copy errors") }
                     FilledTonalButton(onClick = { copy("Full log", lines.joinToString("\n") { it.text }) }) { Text("Copy full log") }
                     FilledTonalButton(onClick = {
