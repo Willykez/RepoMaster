@@ -99,20 +99,6 @@
                 <data android:pathPattern="/.*/.*" />
             </intent-filter>
 
-            <!-- Share or open a ZIP with RepoMaster to extract it into a repository. -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/x-zip-compressed" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/x-zip-compressed" />
-            </intent-filter>
-
             <!-- "Share" a link to RepoMaster from any app. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
