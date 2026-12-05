@@ -57,6 +57,7 @@ import dev.graft.app.ui.components.EmptyState
 import dev.graft.app.ui.components.BranchChip
 import dev.graft.app.ui.components.StatusPill
 import dev.graft.app.ui.screens.clone.AddRepoSheet
+import dev.graft.app.ui.screens.clone.IncomingLink
 import dev.graft.app.ui.theme.*
 import java.text.DateFormat
 import java.util.Date
@@ -84,6 +85,8 @@ fun RepoListScreen(
     var repoPendingPushForce by remember { mutableStateOf<RepoEntity?>(null) }
     var repoPendingCredential by remember { mutableStateOf<RepoEntity?>(null) }
     var showCloneSheet by remember { mutableStateOf(false) }
+    // A repository link opened from a browser or shared to the app opens the Add repository sheet.
+    LaunchedEffect(IncomingLink.url) { if (IncomingLink.url != null) showCloneSheet = true }
     var showSearch by remember { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
     var fabExpanded by remember { mutableStateOf(false) }

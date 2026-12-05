@@ -1,5 +1,10 @@
 package dev.graft.app.ui.screens.online
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import android.net.Uri
 import android.util.Base64
 import androidx.compose.foundation.clickable
@@ -38,6 +43,11 @@ private sealed interface Page {
     data class Folder(val entries: List<Entry>) : Page
     data class Document(val text: String, val markdown: Boolean) : Page
     data class Releases(val list: List<Release>) : Page
+    data class Insights(
+        val languages: List<Pair<String, Long>>,
+        val contributors: List<Pair<String, Int>>,
+        val recent: List<Triple<String, String, String>>,
+    ) : Page
 }
 
 private fun decodeText(json: String): Page {
@@ -86,6 +96,10 @@ fun OnlineBrowser(fullName: String, token: String?, onClose: () -> Unit) {
     }
     LaunchedEffect(tab, path, file) {
         page = Page.Loading
+        if (tab == "Insights") {
+            page = loadInsights(base, token)
+            return@LaunchedEffect
+        }
         val url = when {
             tab == "README" -> "$base/readme"
             tab == "Releases" -> "$base/releases?per_page=20"
@@ -136,7 +150,7 @@ fun OnlineBrowser(fullName: String, token: String?, onClose: () -> Unit) {
                     }
                 }
                 Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Code", "README", "Releases").forEach {
+                    listOf("Code", "README", "Releases", "Insights").forEach {
                         FilterChip(selected = tab == it, onClick = { tab = it; file = null }, label = { Text(it) })
                     }
                 }
@@ -165,6 +179,7 @@ fun OnlineBrowser(fullName: String, token: String?, onClose: () -> Unit) {
                             }
                         }
                     }
+                    is Page.Insights -> InsightsView(p)
                     is Page.Releases -> LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (p.list.isEmpty()) item { Text("No releases yet.") }
                         items(p.list) { r ->
@@ -177,6 +192,64 @@ fun OnlineBrowser(fullName: String, token: String?, onClose: () -> Unit) {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+private suspend fun loadInsights(base: String, token: String?): Page {
+    val langs = GitHubApi.http("$base/languages", "GET", token)
+    val people = GitHubApi.http("$base/contributors?per_page=8", "GET", token)
+    val commits = GitHubApi.http("$base/commits?per_page=12", "GET", token)
+    if (langs is GitHubResult.Error && people is GitHubResult.Error && commits is GitHubResult.Error) return Page.Failed(langs.message)
+    val languages = runCatching {
+        val o = JSONObject((langs as GitHubResult.Success).data)
+        o.keys().asSequence().map { it to o.getLong(it) }.sortedByDescending { it.second }.toList()
+    }.getOrDefault(emptyList())
+    val contributors = runCatching {
+        val a = JSONArray((people as GitHubResult.Success).data)
+        (0 until a.length()).map { a.getJSONObject(it) }.map { it.getString("login") to it.getInt("contributions") }
+    }.getOrDefault(emptyList())
+    val recent = runCatching {
+        val a = JSONArray((commits as GitHubResult.Success).data)
+        (0 until a.length()).map { a.getJSONObject(it).getJSONObject("commit") }.map { c ->
+            val who = c.optJSONObject("author")
+            Triple(c.getString("message").lineSequence().first(), who?.optString("name").orEmpty(), who?.optString("date").orEmpty().take(10))
+        }
+    }.getOrDefault(emptyList())
+    return Page.Insights(languages, contributors, recent)
+}
+
+@Composable
+private fun InsightsView(p: Page.Insights) {
+    val palette = listOf(0xFF4F8EF7, 0xFFF7B84F, 0xFF5CC98B, 0xFFE5645F, 0xFF9B7BEA, 0xFF3FC1C9, 0xFFE48AB5, 0xFF9AA0A6).map { Color(it) }
+    val top = p.languages.take(8)
+    val total = p.languages.sumOf { it.second }.coerceAtLeast(1L)
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { Text("Languages", style = MaterialTheme.typography.titleMedium) }
+        if (top.isEmpty()) item { Text("No language data yet.") } else {
+            item {
+                Row(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp))) {
+                    top.forEachIndexed { i, l -> Box(Modifier.weight(l.second.toFloat().coerceAtLeast(1f)).fillMaxHeight().background(palette[i % palette.size])) }
+                }
+            }
+            items(top.withIndex().toList()) { (i, l) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(10.dp).background(palette[i % palette.size], CircleShape))
+                    Spacer(Modifier.width(8.dp))
+                    Text("${l.first}  ${"%.1f".format(l.second * 100.0 / total)}%")
+                }
+            }
+        }
+        item { Text("Contributors", style = MaterialTheme.typography.titleMedium) }
+        if (p.contributors.isEmpty()) item { Text("No contributor data.") }
+        items(p.contributors) { Text("${it.first}  ·  ${it.second} commits") }
+        item { Text("Recent activity", style = MaterialTheme.typography.titleMedium) }
+        if (p.recent.isEmpty()) item { Text("No recent commits.") }
+        items(p.recent) {
+            Column {
+                Text(it.first, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text("${it.second}  ·  ${it.third}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

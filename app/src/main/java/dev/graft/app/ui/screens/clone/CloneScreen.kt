@@ -76,9 +76,15 @@ fun AddRepoSheet(
     var clipboardSuggestion by remember { mutableStateOf<String?>(null) }
     var suggestionDismissed by remember { mutableStateOf(false) }
 
+    // A link shared or tapped from outside fills the form directly (see IncomingLink).
+    var fromLink by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        IncomingLink.consume()?.let { viewModel.onUrlChanged(it); fromLink = true }
+    }
+
     LaunchedEffect(Unit) {
         val clipText = clipboard.getText()?.text?.trim()
-        if (!clipText.isNullOrBlank() && looksLikeGitUrl(clipText) && state.url.isBlank()) {
+        if (!fromLink && !clipText.isNullOrBlank() && looksLikeGitUrl(clipText) && state.url.isBlank()) {
             clipboardSuggestion = clipText
         }
     }

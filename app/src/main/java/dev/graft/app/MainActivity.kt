@@ -1,5 +1,9 @@
 package dev.graft.app
 
+import dev.graft.app.ui.screens.importzip.ImportZipHost
+import dev.graft.app.ui.screens.importzip.IncomingFile
+import dev.graft.app.ui.screens.clone.IncomingLink
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,12 +30,19 @@ import dev.graft.app.ui.theme.AccentPalettes
 import dev.graft.app.ui.theme.GraftTheme
 
 class MainActivity : ComponentActivity() {
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        IncomingLink.handle(intent)
+        IncomingFile.handle(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         CrashReporter.install(this)
         val lastCrash = CrashReporter.take(this)
         Tutorial.init(this)
+        if (savedInstanceState == null) { IncomingLink.handle(intent); IncomingFile.handle(intent) }
 
         setContent {
             val themeMode by AppearancePrefs.themeMode.collectAsState()
@@ -54,6 +65,7 @@ class MainActivity : ComponentActivity() {
                         SplashScreen(onDone = { splash = false })
                     } else {
                         GraftApp()
+                        ImportZipHost()
                         if (tutorial) OnboardingScreen() // overlay keeps navigation state underneath
                     }
                 }

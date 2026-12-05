@@ -86,6 +86,39 @@
                 <data android:scheme="graft" android:host="repo" />
                 <data android:scheme="graft" android:host="transfers" />
             </intent-filter>
+
+            <!-- A GitHub, GitLab or Codeberg repository link opens the Add repository sheet. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="github.com" />
+                <data android:host="gitlab.com" />
+                <data android:host="codeberg.org" />
+                <data android:pathPattern="/.*/.*" />
+            </intent-filter>
+
+            <!-- Share or open a ZIP with RepoMaster to extract it into a repository. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+            </intent-filter>
+
+            <!-- "Share" a link to RepoMaster from any app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <!-- Keeps transfers alive in the background; see transfer/TransferService.kt -->

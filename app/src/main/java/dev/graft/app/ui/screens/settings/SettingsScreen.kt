@@ -215,6 +215,20 @@ fun SettingsScreen(
                 }
             }
 
+            GroupedListSection("Import") {
+                GroupedListItem(GroupPosition.ONLY) {
+                    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+                        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+                    ) { picked -> dev.graft.app.ui.screens.importzip.IncomingFile.set(picked) }
+                    SettingsRow(
+                        icon = Icons.Filled.FolderZip,
+                        title = "Extract a ZIP into a repository",
+                        subtitle = "Preview the files, then extract them straight into a repo",
+                        onClick = { picker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
+                    )
+                }
+            }
+
             GroupedListSection("Help") {
                 GroupedListItem(GroupPosition.ONLY) {
                     SettingsRow(
