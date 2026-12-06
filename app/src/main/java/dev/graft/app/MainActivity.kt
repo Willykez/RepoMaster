@@ -1,5 +1,10 @@
 package dev.graft.app
 
+import dev.graft.app.ui.components.SheetBlur
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.blur
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.Box
 import dev.graft.app.ui.screens.importzip.ImportZipHost
 import dev.graft.app.ui.screens.importzip.IncomingFile
 import dev.graft.app.ui.screens.clone.IncomingLink
@@ -64,7 +69,9 @@ class MainActivity : ComponentActivity() {
                     if (splash) {
                         SplashScreen(onDone = { splash = false })
                     } else {
-                        GraftApp()
+                        // Blur the whole app, every screen and the bottom bar, while a glass sheet is open.
+                        val sheetBlur by animateDpAsState(if (SheetBlur.openSheets > 0) 20.dp else 0.dp, label = "sheetBlur")
+                        Box(Modifier.fillMaxSize().then(if (sheetBlur > 0.dp) Modifier.blur(sheetBlur) else Modifier)) { GraftApp() }
                         ImportZipHost()
                         if (tutorial) OnboardingScreen() // overlay keeps navigation state underneath
                     }

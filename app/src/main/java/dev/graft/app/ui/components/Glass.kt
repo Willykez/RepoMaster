@@ -1,5 +1,9 @@
 package dev.graft.app.ui.components
 
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
@@ -76,4 +80,25 @@ fun Modifier.glassPanel(
     return clip(shape)
         .background(Brush.verticalGradient(listOf(c.surfaceBright.copy(alpha = sheenAlpha), base.copy(alpha = baseAlpha))))
         .glassEdge(shape, edge)
+}
+
+/** A round glass button for toolbars: soft gradient, lit edge, springs when pressed, light haptic tap. */
+@Composable
+fun GlassIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    val tick = rememberTick()
+    androidx.compose.foundation.layout.Box(
+        modifier
+            .padding(horizontal = 2.dp)
+            .size(40.dp)
+            .pressScale()
+            .glassPanel(androidx.compose.foundation.shape.CircleShape, baseAlpha = 0.92f, sheenAlpha = 0.85f, edge = 1.2f)
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button) { tick(); onClick() }
+            .alpha(if (enabled) 1f else 0.4f),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) { content() }
 }

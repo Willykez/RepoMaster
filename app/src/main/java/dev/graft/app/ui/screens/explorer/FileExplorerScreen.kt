@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.explorer
 
+import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import dev.graft.app.ui.theme.gitColors
@@ -683,18 +684,18 @@ fun FileExplorerScreen(
                 TopAppBar(
                     title = { RepoTitleBlock(state.repo?.name ?: "Files", state.repo?.branch) },
                     navigationIcon = {
-                        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                        GlassIconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
                     },
                     actions = {
-                        IconButton(onClick = onOpenSearch, enabled = !state.isBusy) {
+                        GlassIconButton(onClick = onOpenSearch, enabled = !state.isBusy) {
                             Icon(Icons.Filled.Search, "Search this repo")
                         }
-                        IconButton(onClick = vm::push, enabled = !state.isBusy) {
+                        GlassIconButton(onClick = vm::push, enabled = !state.isBusy) {
                             if (state.isBusy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                             else Icon(Icons.Filled.ArrowUpward, "Push")
                         }
                         Box {
-                            IconButton(onClick = { showOverflowMenu = true }) { Icon(Icons.Filled.MoreVert, "Tree options") }
+                            GlassIconButton(onClick = { showOverflowMenu = true }) { Icon(Icons.Filled.MoreVert, "Tree options") }
                             GlassMenu(expanded = showOverflowMenu, onDismissRequest = { showOverflowMenu = false }) {
                                 DropdownMenuItem(
                                     text = { Text("Show hidden files") },

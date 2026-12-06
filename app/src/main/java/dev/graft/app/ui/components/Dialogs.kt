@@ -29,7 +29,7 @@ fun ConfirmDialog(
     onDismiss: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(body) },
@@ -57,7 +57,7 @@ fun SingleInputDialog(
     onDismiss: () -> Unit,
 ) {
     var value by remember(initial) { mutableStateOf(initial) }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

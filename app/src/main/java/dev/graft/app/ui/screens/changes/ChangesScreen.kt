@@ -1,5 +1,9 @@
 package dev.graft.app.ui.screens.changes
 
+import androidx.compose.foundation.shape.CircleShape
+import dev.graft.app.ui.components.glassEdge
+import dev.graft.app.ui.components.pressScale
+import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassSheet
 import dev.graft.app.ui.components.GlassMenu
@@ -93,7 +97,7 @@ fun ChangesScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") }
+                    GlassIconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") }
                 },
                 actions = {
                     // Latest Actions run for this repo — the whole point is not having to
@@ -101,7 +105,7 @@ fun ChangesScreen(
                     // it opens the full Actions tab for run details / logs / re-run.
                     if (state.ciApplicable) {
                         val run = state.ciRun
-                        IconButton(onClick = onOpenActions) {
+                        GlassIconButton(onClick = onOpenActions) {
                             if (run == null) {
                                 Icon(Icons.Filled.PlayCircleOutline, "Actions", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             } else {
@@ -111,15 +115,15 @@ fun ChangesScreen(
                     }
                     // Push is the #1 reason someone opens this menu — surface it directly
                     // instead of burying it in an overflow list.
-                    IconButton(onClick = vm::push, enabled = !state.isWorking) {
+                    GlassIconButton(onClick = vm::push, enabled = !state.isWorking) {
                         Icon(Icons.Filled.Upload, "Push", tint = MaterialTheme.colorScheme.secondary)
                     }
-                    IconButton(onClick = vm::refresh, enabled = !state.isWorking) {
+                    GlassIconButton(onClick = vm::refresh, enabled = !state.isWorking) {
                         Icon(Icons.Filled.Refresh, "Refresh")
                     }
                     // Everything else lives in a grouped bottom sheet, not a flat
                     // 24-item dropdown — see RepoToolsSheet below.
-                    IconButton(onClick = { showMenu = true }) {
+                    GlassIconButton(onClick = { showMenu = true }) {
                         Icon(Icons.Filled.MoreVert, "More")
                     }
                 },
@@ -784,13 +788,13 @@ private fun CommitBar(
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onCommit, modifier = Modifier.weight(1f),
+                Button(onClick = onCommit, modifier = Modifier.weight(1f).pressScale().glassEdge(CircleShape, 1.2f),
                     enabled = !isWorking && hasStaged && message.isNotBlank()) {
                     Icon(Icons.Filled.Check, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Commit")
                 }
-                FilledTonalButton(onClick = onStageCommitPush, modifier = Modifier.weight(1f),
+                FilledTonalButton(onClick = onStageCommitPush, modifier = Modifier.weight(1f).pressScale().glassEdge(CircleShape, 1.2f),
                     enabled = !isWorking && hasChanges) {
                     if (isWorking) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     else Text("Commit all + Push", maxLines = 1)

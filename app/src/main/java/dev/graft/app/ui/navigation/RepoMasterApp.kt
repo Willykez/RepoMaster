@@ -1,5 +1,8 @@
 package dev.graft.app.ui.navigation
 
+import dev.graft.app.ui.components.SheetBlur
+import androidx.compose.ui.draw.blur
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.NavigationBarDefaults
 import dev.graft.app.ui.components.glassEdge

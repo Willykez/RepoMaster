@@ -108,7 +108,7 @@ fun GlassSheet(
         sheetState = sheetState,
         shape = shape,
         containerColor = Color.Transparent,
-        scrimColor = Color.Black.copy(alpha = 0.10f),
+        scrimColor = Color.Black.copy(alpha = 0.25f),
         tonalElevation = 0.dp,
         dragHandle = null,
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
@@ -116,7 +116,7 @@ fun GlassSheet(
         Column(
             Modifier
                 .fillMaxWidth()
-                .glassPanel(shape, base = colors.surfaceContainer, baseAlpha = 0.88f, sheenAlpha = 0.80f, edge = 1.6f)
+                .glassPanel(shape, base = colors.surfaceContainer, baseAlpha = 0.96f, sheenAlpha = 0.92f, edge = 1.6f)
                 .navigationBarsPadding(),
         ) {
             Box(Modifier.align(Alignment.CenterHorizontally)) { dragHandle?.invoke() }

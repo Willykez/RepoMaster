@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.repolist
 
+import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import android.os.Build
@@ -80,6 +81,8 @@ fun RepoListScreen(
     val activeClones = activeTransfers.filter { it.kind == TransferKind.CLONE }
     val snack = remember { SnackbarHostState() }
     var repoPendingDelete by remember { mutableStateOf<RepoEntity?>(null) }
+    var repoPendingRemove by remember { mutableStateOf<RepoEntity?>(null) }
+    var repoPendingRemoveFiles by remember { mutableStateOf<RepoEntity?>(null) }
     var repoPendingGitHubDelete by remember { mutableStateOf<RepoEntity?>(null) }
     var repoPendingPullForce by remember { mutableStateOf<RepoEntity?>(null) }
     var repoPendingPushForce by remember { mutableStateOf<RepoEntity?>(null) }
@@ -134,16 +137,16 @@ fun RepoListScreen(
                 },
                 navigationIcon = {
                     if (showSearch) {
-                        IconButton(onClick = { showSearch = false; vm.setSearchQuery("") }) {
+                        GlassIconButton(onClick = { showSearch = false; vm.setSearchQuery("") }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, "Close search")
                         }
                     }
                 },
                 actions = {
                     if (!showSearch) {
-                        IconButton(onClick = { showSearch = true }) { Icon(Icons.Filled.Search, "Search") }
+                        GlassIconButton(onClick = { showSearch = true }) { Icon(Icons.Filled.Search, "Search") }
                         Box {
-                            IconButton(onClick = { showSortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, "Sort") }
+                            GlassIconButton(onClick = { showSortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, "Sort") }
                             GlassMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
                                 DropdownMenuItem(text = { Text("Most recent") },
                                     onClick = { showSortMenu = false; vm.setSortMode(RepoSortMode.RECENT) })
@@ -157,7 +160,7 @@ fun RepoListScreen(
                         if (state.repos.any { it.cloneUrl.isNotBlank() }) {
                             var showSyncAll by remember { mutableStateOf(false) }
                             Box {
-                                IconButton(onClick = { showSyncAll = true }) { Icon(Icons.Filled.Sync, "Sync all") }
+                                GlassIconButton(onClick = { showSyncAll = true }) { Icon(Icons.Filled.Sync, "Sync all") }
                                 GlassMenu(expanded = showSyncAll, onDismissRequest = { showSyncAll = false }) {
                                     DropdownMenuItem(
                                         text = { Text("Fetch all") },
@@ -174,7 +177,7 @@ fun RepoListScreen(
                         }
                         // Transfers history, with a badge while something is running.
                         if (transfers.isNotEmpty()) {
-                            IconButton(onClick = onOpenTransfers) {
+                            GlassIconButton(onClick = onOpenTransfers) {
                                 if (activeTransfers.isNotEmpty()) {
                                     BadgedBox(badge = { Badge { Text(activeTransfers.size.toString()) } }) {
                                         Icon(Icons.Filled.Download, "Transfers")
@@ -257,6 +260,9 @@ fun RepoListScreen(
                                 changeCount = state.changeCounts[repo.id],
                                 onTap = { onOpenRepo(repo.id) },
                                 onLongPress = { repoPendingDelete = repo },
+                                onRemove = { repoPendingRemove = repo },
+                                onRemoveFiles = { repoPendingRemoveFiles = repo },
+                                onDeleteOnGitHub = { repoPendingGitHubDelete = repo },
                                 onPull = { vm.pull(repo) }, onPush = { vm.push(repo) },
                                 onFetch = { vm.fetch(repo) },
                                 onRequestPullForce = { repoPendingPullForce = repo },
@@ -297,6 +303,23 @@ fun RepoListScreen(
                     TextButton(onClick = { repoPendingDelete = null }) { Text("Cancel") }
                 }
             })
+    }
+
+    repoPendingRemove?.let { repo ->
+        dev.graft.app.ui.components.ConfirmDialog(
+            "Remove ${repo.name} from RepoMaster?", "The files stay on your phone; only the entry in this list is removed.",
+            confirmLabel = "Remove", danger = false,
+            onConfirm = { vm.deleteRepo(repo, false); repoPendingRemove = null },
+            onDismiss = { repoPendingRemove = null },
+        )
+    }
+    repoPendingRemoveFiles?.let { repo ->
+        dev.graft.app.ui.components.ConfirmDialog(
+            "Remove ${repo.name} and delete its files?", "This removes it from RepoMaster and deletes the local copy, including any uncommitted work. It can't be undone.",
+            confirmLabel = "Remove + Delete Files", danger = true,
+            onConfirm = { vm.deleteRepo(repo, true); repoPendingRemoveFiles = null },
+            onDismiss = { repoPendingRemoveFiles = null },
+        )
     }
 
     repoPendingGitHubDelete?.let { repo ->
@@ -539,6 +562,9 @@ private fun RepoCard(
     onDismissError: () -> Unit,
     pinned: Boolean = false,
     onTogglePin: () -> Unit = {},
+    onRemove: () -> Unit = {},
+    onRemoveFiles: () -> Unit = {},
+    onDeleteOnGitHub: () -> Unit = {},
     itemModifier: Modifier = Modifier,
 ) {
     var showMore by remember { mutableStateOf(false) }
@@ -581,15 +607,19 @@ private fun RepoCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.FolderOpen, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(10.dp))
-                Text(
-                    repo.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1, modifier = Modifier.weight(1f, fill = false),
-                )
-                if (pinned) {
-                    Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Filled.Star, "Pinned", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
+                // The name takes all the free space, so the status pill and menu button sit at the
+                // right edge of every card, however long or short the name is.
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        repo.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (pinned) {
+                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.Filled.Star, "Pinned", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
+                    }
                 }
-                Spacer(Modifier.weight(1f))
                 Spacer(Modifier.width(8.dp))
                 // One glance, one word — the whole point of a repo list is scanning which
                 // ones need attention without opening each one. A tiny badge riding on the
@@ -636,6 +666,21 @@ private fun RepoCard(
                             onClick = { showMore = false; onSetCredential() },
                             leadingIcon = { Icon(Icons.Filled.Key, null) },
                         )
+                        HorizontalDivider()
+                        DropdownMenuItem(text = { Text("Remove from RepoMaster") }, onClick = { showMore = false; onRemove() },
+                            leadingIcon = { Icon(Icons.Filled.RemoveCircleOutline, null) })
+                        DropdownMenuItem(
+                            text = { Text("Remove + delete files…", color = MaterialTheme.colorScheme.error) },
+                            onClick = { showMore = false; onRemoveFiles() },
+                            leadingIcon = { Icon(Icons.Filled.DeleteSweep, null, tint = MaterialTheme.colorScheme.error) },
+                        )
+                        if (repo.cloneUrl.contains("github.com")) {
+                            DropdownMenuItem(
+                                text = { Text("Delete on GitHub…", color = MaterialTheme.colorScheme.error) },
+                                onClick = { showMore = false; onDeleteOnGitHub() },
+                                leadingIcon = { Icon(Icons.Filled.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
+                            )
+                        }
                     }
                 }
             }
