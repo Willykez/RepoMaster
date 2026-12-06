@@ -1,5 +1,6 @@
 package dev.graft.app.ui.components
 
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
@@ -61,7 +62,7 @@ fun Modifier.pressScale(pressedScale: Float = 0.97f): Modifier = composed {
 @Composable
 fun rememberTick(): () -> Unit {
     val haptics = LocalHapticFeedback.current
-    return remember(haptics) { { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
+    return remember(haptics) { { if (GlassStyle.haptics) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
 }
 
 /**
@@ -77,9 +78,10 @@ fun Modifier.glassPanel(
     edge: Float = 1.4f,
 ): Modifier {
     val c = MaterialTheme.colorScheme
+    val top = lerp(c.surfaceBright, c.onSurface, 0.05f * GlassStyle.level)
     return clip(shape)
-        .background(Brush.verticalGradient(listOf(c.surfaceBright.copy(alpha = sheenAlpha), base.copy(alpha = baseAlpha))))
-        .glassEdge(shape, edge)
+        .background(Brush.verticalGradient(listOf(top.copy(alpha = sheenAlpha), base.copy(alpha = baseAlpha))))
+        .glassEdge(shape, edge * GlassStyle.edgeScale)
 }
 
 /** A round glass button for toolbars: soft gradient, lit edge, springs when pressed, light haptic tap. */

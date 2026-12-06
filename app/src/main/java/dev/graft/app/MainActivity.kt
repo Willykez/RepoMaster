@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         CrashReporter.install(this)
+        dev.graft.app.ui.components.GlassStyle.load(this)
         val lastCrash = CrashReporter.take(this)
         Tutorial.init(this)
         if (savedInstanceState == null) { IncomingLink.handle(intent); IncomingFile.handle(intent) }

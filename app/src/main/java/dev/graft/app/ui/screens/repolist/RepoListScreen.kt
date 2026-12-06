@@ -83,7 +83,6 @@ fun RepoListScreen(
     val activeTransfers = transfers.filter { it.state.isActive }
     val activeClones = activeTransfers.filter { it.kind == TransferKind.CLONE }
     val snack = remember { SnackbarHostState() }
-    var repoPendingDelete by remember { mutableStateOf<RepoEntity?>(null) }
     var repoPendingRemove by remember { mutableStateOf<RepoEntity?>(null) }
     var repoPendingRemoveFiles by remember { mutableStateOf<RepoEntity?>(null) }
     var repoPendingGitHubDelete by remember { mutableStateOf<RepoEntity?>(null) }
@@ -112,7 +111,10 @@ fun RepoListScreen(
     }
 
     LaunchedEffect(state.snackbarMessage) {
-        state.snackbarMessage?.let { snack.showSnackbar(it); vm.dismissSnackbar() }
+        state.snackbarMessage?.let {
+            android.widget.Toast.makeText(appContext, it, android.widget.Toast.LENGTH_SHORT).show()
+            vm.dismissSnackbar()
+        }
     }
 
     Scaffold(
@@ -204,7 +206,6 @@ fun RepoListScreen(
                 onScanLocal = { fabExpanded = false; vm.scanForLocalRepos() },
             )
         },
-        snackbarHost = { SnackbarHost(snack) { d -> Snackbar(d) } },
     ) { pad ->
         // Tapping anywhere on the list while the FAB menu is open collapses it first,
         // instead of leaving it open and letting the tap fall through to whatever's under it.
@@ -262,7 +263,7 @@ fun RepoListScreen(
                                 onCancelTransfer = { activeTransfers.firstOrNull { it.repoId == repo.id }?.let { transferManager.cancel(it.id) } },
                                 changeCount = state.changeCounts[repo.id],
                                 onTap = { onOpenRepo(repo.id) },
-                                onLongPress = { repoPendingDelete = repo },
+                                onLongPress = { },
                                 onRemove = { repoPendingRemove = repo },
                                 onRemoveFiles = { repoPendingRemoveFiles = repo },
                                 onDeleteOnGitHub = { repoPendingGitHubDelete = repo },
@@ -290,23 +291,6 @@ fun RepoListScreen(
         }
     }
 
-    repoPendingDelete?.let { repo ->
-        GlassAlertDialog(onDismissRequest = { repoPendingDelete = null },
-            title = { Text("Remove ${repo.name}?") },
-            text = { Text("Remove it from RepoMaster. You can also delete the local files.") },
-            confirmButton = { TextButton(onClick = { vm.deleteRepo(repo, true); repoPendingDelete = null }) { Text("Remove + Delete Files", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = { vm.deleteRepo(repo, false); repoPendingDelete = null }) { Text("Just Remove") }
-                    if (repo.cloneUrl.contains("github.com")) {
-                        TextButton(onClick = { repoPendingDelete = null; repoPendingGitHubDelete = repo }) {
-                            Text("Delete on GitHub…", color = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                    TextButton(onClick = { repoPendingDelete = null }) { Text("Cancel") }
-                }
-            })
-    }
 
     repoPendingRemove?.let { repo ->
         dev.graft.app.ui.components.ConfirmDialog(

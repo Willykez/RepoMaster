@@ -22,12 +22,13 @@ import androidx.core.view.WindowCompat
  * Corner radii step up with the size of the surface: tight on chips and fields, soft on cards,
  * generous on sheets. One scale used everywhere instead of per-screen radius literals.
  */
-val GraftShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+// A getter, so the Corners setting in Appearance takes effect immediately.
+val GraftShapes: Shapes get() = Shapes(
+    extraSmall = RoundedCornerShape((6 * dev.graft.app.ui.components.GlassStyle.cornerScale).dp),
+    small = RoundedCornerShape((14 * dev.graft.app.ui.components.GlassStyle.cornerScale).dp),
+    medium = RoundedCornerShape((20 * dev.graft.app.ui.components.GlassStyle.cornerScale).dp),
+    large = RoundedCornerShape((24 * dev.graft.app.ui.components.GlassStyle.cornerScale).dp),
+    extraLarge = RoundedCornerShape((28 * dev.graft.app.ui.components.GlassStyle.cornerScale).dp),
 )
 
 /** Semantic git colors (added / modified / deleted ...) for the active theme. */

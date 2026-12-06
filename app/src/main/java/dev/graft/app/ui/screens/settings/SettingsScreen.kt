@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.settings
 
+import dev.graft.app.ui.components.GlassStyle
 import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassSheet
@@ -545,6 +546,34 @@ private fun AppearanceSheetContent(context: android.content.Context) {
                     label = { Text(size.label) },
                 )
             }
+        }
+
+        Spacer(Modifier.height(20.dp))
+        Text("Glass strength", style = MaterialTheme.typography.labelLarge)
+        Text("How bright the lit edges and sheen are", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Subtle", "Normal", "Strong").forEachIndexed { i, name ->
+                FilterChip(selected = GlassStyle.level == i, onClick = { GlassStyle.setLevel(context, i) }, label = { Text(name) })
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
+        Text("Corners", style = MaterialTheme.typography.labelLarge)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Compact", "Rounded", "Extra round").forEachIndexed { i, name ->
+                FilterChip(selected = GlassStyle.corners == i, onClick = { GlassStyle.setCorners(context, i) }, label = { Text(name) })
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Haptic feedback", style = MaterialTheme.typography.labelLarge)
+                Text("A light tap when switching tabs and pressing buttons", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked = GlassStyle.haptics, onCheckedChange = { GlassStyle.setHaptics(context, it) })
         }
 
         Spacer(Modifier.height(20.dp))

@@ -87,24 +87,32 @@ fun GlassTextField(
     )
 }
 
+/** The lit edge as a border of the button itself, so it sits exactly on the visible shape. */
+@Composable
+internal fun glassBorder(): BorderStroke {
+    val c = MaterialTheme.colorScheme.onSurface
+    val k = GlassStyle.edgeScale
+    return BorderStroke(1.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(c.copy(alpha = 0.30f * k), c.copy(alpha = 0.06f * k))))
+}
+
 /** `Button` with the lit edge and a springy press. Same parameters, so it replaces it directly. */
 @Composable
 fun LiquidButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     shape: Shape = ButtonDefaults.shape, colors: ButtonColors = ButtonDefaults.buttonColors(),
-    elevation: ButtonElevation? = ButtonDefaults.buttonElevation(), border: BorderStroke? = null,
+    elevation: ButtonElevation? = ButtonDefaults.buttonElevation(), border: BorderStroke? = glassBorder(),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding, interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = Button(onClick, modifier.pressScale().glassEdge(shape, 1.2f), enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) = Button(onClick, modifier.pressScale(), enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
 
 @Composable
 fun LiquidTonalButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     shape: Shape = ButtonDefaults.filledTonalShape, colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(),
-    elevation: ButtonElevation? = ButtonDefaults.filledTonalButtonElevation(), border: BorderStroke? = null,
+    elevation: ButtonElevation? = ButtonDefaults.filledTonalButtonElevation(), border: BorderStroke? = glassBorder(),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding, interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = FilledTonalButton(onClick, modifier.pressScale().glassEdge(shape, 1.2f), enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) = FilledTonalButton(onClick, modifier.pressScale(), enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
 
 @Composable
 fun LiquidOutlinedButton(
