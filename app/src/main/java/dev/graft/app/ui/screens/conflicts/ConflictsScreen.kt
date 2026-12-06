@@ -1,5 +1,9 @@
 package dev.graft.app.ui.screens.conflicts
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.layout.*
 import dev.graft.app.ui.theme.gitColors
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,7 +43,7 @@ fun ConflictsScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Resolve Conflicts", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
         snackbarHost = { SnackbarHost(snack) },
@@ -94,7 +98,7 @@ fun ConflictsScreen(
                 }
 
                 if (state.op == ConflictOp.MERGE) {
-                    OutlinedTextField(
+                    GlassTextField(
                         value = state.commitMessage,
                         onValueChange = vm::setCommitMessage,
                         label = { Text("Merge commit message (optional)") },
@@ -107,12 +111,12 @@ fun ConflictsScreen(
                     Modifier.fillMaxWidth().padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    OutlinedButton(
+                    LiquidOutlinedButton(
                         onClick = vm::abortOperation,
                         enabled = !state.isWorking,
                         modifier = Modifier.weight(1f),
                     ) { Text("Abort", color = MaterialTheme.colorScheme.error) }
-                    Button(
+                    LiquidButton(
                         onClick = vm::continueOperation,
                         enabled = !state.isWorking && state.conflictedPaths.isEmpty(),
                         modifier = Modifier.weight(1f),
@@ -139,12 +143,12 @@ private fun ConflictRow(
             Text(path, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, maxLines = 2)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = onUseOurs, enabled = !isWorking) { Text("Use Ours") }
-                OutlinedButton(onClick = onUseTheirs, enabled = !isWorking) { Text("Use Theirs") }
+                LiquidOutlinedButton(onClick = onUseOurs, enabled = !isWorking) { Text("Use Ours") }
+                LiquidOutlinedButton(onClick = onUseTheirs, enabled = !isWorking) { Text("Use Theirs") }
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = onEditManually, enabled = !isWorking) {
+                LiquidOutlinedButton(onClick = onEditManually, enabled = !isWorking) {
                     Icon(Icons.Filled.Edit, null, Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)); Text("Edit Manually")
                 }
                 TextButton(onClick = onMarkResolved, enabled = !isWorking) { Text("Mark Resolved") }

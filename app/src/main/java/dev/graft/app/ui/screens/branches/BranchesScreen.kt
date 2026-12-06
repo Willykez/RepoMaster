@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.branches
 
+import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import androidx.compose.foundation.layout.*
@@ -180,7 +181,7 @@ fun BranchesScreen(repoId: Long, onBack: () -> Unit, vm: BranchesViewModel = vie
         topBar = {
             TopAppBar(
                 title = { Text("Branches", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface, titleContentColor = MaterialTheme.colorScheme.onSurface, navigationIconContentColor = MaterialTheme.colorScheme.onSurface, actionIconContentColor = MaterialTheme.colorScheme.onSurface),
             )
         },

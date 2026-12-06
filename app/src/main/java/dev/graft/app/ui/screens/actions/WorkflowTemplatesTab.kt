@@ -1,5 +1,7 @@
 package dev.graft.app.ui.screens.actions
 
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidButton
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -193,9 +195,9 @@ private fun TemplateCard(template: WorkflowTemplate, installed: Boolean, onInsta
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (installed) {
-                    OutlinedButton(onClick = onInstall) { Text("Replace") }
+                    LiquidOutlinedButton(onClick = onInstall) { Text("Replace") }
                 } else {
-                    Button(onClick = onInstall) {
+                    LiquidButton(onClick = onInstall) {
                         Icon(Icons.Filled.Download, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Add to repo")

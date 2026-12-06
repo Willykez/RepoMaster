@@ -1,5 +1,8 @@
 package dev.graft.app.ui.screens.tags
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
@@ -140,9 +143,9 @@ fun TagsScreen(repoId: Long, onBack: () -> Unit, vm: TagsViewModel = viewModel()
         topBar = {
             TopAppBar(
                 title = { Text("Tags", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
                 actions = {
-                    IconButton(onClick = vm::pushTags, enabled = state.tags.isNotEmpty()) { Icon(Icons.Filled.Upload, "Push tags") }
+                    GlassIconButton(onClick = vm::pushTags, enabled = state.tags.isNotEmpty()) { Icon(Icons.Filled.Upload, "Push tags") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface, titleContentColor = MaterialTheme.colorScheme.onSurface, navigationIconContentColor = MaterialTheme.colorScheme.onSurface, actionIconContentColor = MaterialTheme.colorScheme.onSurface),
             )
@@ -165,7 +168,7 @@ fun TagsScreen(repoId: Long, onBack: () -> Unit, vm: TagsViewModel = viewModel()
                     Spacer(Modifier.height(12.dp))
                     Text("No tags yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
-                    Button(onClick = { showCreate = true }) { Text("Create Tag") }
+                    LiquidButton(onClick = { showCreate = true }) { Text("Create Tag") }
                 }
             }
         } else {
@@ -182,8 +185,8 @@ fun TagsScreen(repoId: Long, onBack: () -> Unit, vm: TagsViewModel = viewModel()
             title = { Text("Create Tag") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = newTagName, onValueChange = { newTagName = it }, label = { Text("Tag name (e.g. v1.0.0)") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = newTagMsg, onValueChange = { newTagMsg = it }, label = { Text("Message (leave blank for lightweight)") }, modifier = Modifier.fillMaxWidth())
+                    GlassTextField(value = newTagName, onValueChange = { newTagName = it }, label = { Text("Tag name (e.g. v1.0.0)") }, modifier = Modifier.fillMaxWidth())
+                    GlassTextField(value = newTagMsg, onValueChange = { newTagMsg = it }, label = { Text("Message (leave blank for lightweight)") }, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = { TextButton(onClick = { vm.createTag(newTagName, newTagMsg); showCreate = false; newTagName = ""; newTagMsg = "" }) { Text("Create") } },

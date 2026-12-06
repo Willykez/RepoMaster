@@ -61,7 +61,7 @@ fun SingleInputDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            OutlinedTextField(
+            GlassTextField(
                 value = value,
                 onValueChange = { value = it },
                 label = { Text(label) },

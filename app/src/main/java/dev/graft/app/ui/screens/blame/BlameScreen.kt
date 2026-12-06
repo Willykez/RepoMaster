@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.blame
 
+import dev.graft.app.ui.components.GlassIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -48,7 +49,7 @@ fun BlameScreen(
         topBar = {
             TopAppBar(
                 title = { Text(path.substringAfterLast('/'), fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
         snackbarHost = { SnackbarHost(snack) },

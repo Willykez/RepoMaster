@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.stash
 
+import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import androidx.compose.foundation.layout.*
@@ -118,9 +119,9 @@ fun StashScreen(repoId: Long, onBack: () -> Unit, vm: StashViewModel = viewModel
         topBar = {
             TopAppBar(
                 title = { Text("Stash", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
                 actions = {
-                    if (state.stashes.isNotEmpty()) IconButton(onClick = vm::pop) { Icon(Icons.Filled.PlayArrow, "Pop") }
+                    if (state.stashes.isNotEmpty()) GlassIconButton(onClick = vm::pop) { Icon(Icons.Filled.PlayArrow, "Pop") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface, titleContentColor = MaterialTheme.colorScheme.onSurface, navigationIconContentColor = MaterialTheme.colorScheme.onSurface, actionIconContentColor = MaterialTheme.colorScheme.onSurface),
             )

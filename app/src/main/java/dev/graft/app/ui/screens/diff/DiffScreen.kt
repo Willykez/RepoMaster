@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.diff
 
+import dev.graft.app.ui.components.GlassIconButton
 import android.app.Application
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -142,7 +143,7 @@ fun DiffScreen(
                         Text(state.title, fontWeight = FontWeight.SemiBold, maxLines = 1, fontSize = 15.sp)
                     }
                 },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
                 actions = {
                     // Only offered for a single-file working-tree diff — a commit diff is
                     // already-history (nothing to write a message for), and the multi-file
@@ -150,7 +151,7 @@ fun DiffScreen(
                     if (!isCommit && state.sections.size == 1) {
                         val scope = rememberCoroutineScope()
                         val section = state.sections.first()
-                        IconButton(onClick = {
+                        GlassIconButton(onClick = {
                             clipboard.setText(AnnotatedString(buildDiffCommitMessage(section)))
                             scope.launch { snack.showSnackbar("Message copied — paste it into the commit box") }
                         }) {
@@ -158,7 +159,7 @@ fun DiffScreen(
                         }
                     }
                     if (isMultiFile) {
-                        IconButton(onClick = {
+                        GlassIconButton(onClick = {
                             collapsedIndices = if (allCollapsed) emptySet() else state.sections.indices.toSet()
                         }) {
                             Icon(
@@ -172,13 +173,13 @@ fun DiffScreen(
                         TextButton(onClick = { sideBySide = !sideBySide }) {
                             Text(if (sideBySide) "Unified" else "Split", style = MaterialTheme.typography.labelLarge)
                         }
-                        if (!sideBySide) IconButton(onClick = { wordWrap = !wordWrap }) {
+                        if (!sideBySide) GlassIconButton(onClick = { wordWrap = !wordWrap }) {
                             Icon(
                                 Icons.Filled.SwapHoriz, if (wordWrap) "Turn off wrapping" else "Wrap long lines",
                                 tint = if (wordWrap) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
                             )
                         }
-                        IconButton(onClick = {
+                        GlassIconButton(onClick = {
                             clipboard.setText(AnnotatedString(buildPlainTextDiff(state.sections)))
                             scope.launch { snack.showSnackbar("Diff copied") }
                         }) {

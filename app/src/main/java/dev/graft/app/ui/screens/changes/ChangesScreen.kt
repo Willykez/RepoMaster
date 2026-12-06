@@ -1,5 +1,10 @@
 package dev.graft.app.ui.screens.changes
 
+import dev.graft.app.ui.components.glassPanel
+import androidx.compose.ui.text.style.TextOverflow
+import dev.graft.app.ui.components.LiquidTonalButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.shape.CircleShape
 import dev.graft.app.ui.components.glassEdge
 import dev.graft.app.ui.components.pressScale
@@ -78,12 +83,12 @@ fun ChangesScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(state.repo?.name ?: "Changes", fontWeight = FontWeight.SemiBold)
+                        Text(state.repo?.name ?: "Changes", fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val branch = state.currentBranch
                         if (branch.isNotBlank()) {
                             Text(
                                 "$branch:origin/$branch",
-                                fontSize = 11.sp,
+                                fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.combinedClickable(
                                     onClick = {},
@@ -161,7 +166,7 @@ fun ChangesScreen(
                                 style = MaterialTheme.typography.labelLarge,
                                 modifier = Modifier.weight(1f),
                             )
-                            Button(onClick = onOpenConflicts) { Text("Resolve") }
+                            LiquidButton(onClick = onOpenConflicts) { Text("Resolve") }
                         }
                     }
                 }
@@ -203,7 +208,7 @@ fun ChangesScreen(
                     ) {
                         Icon(Icons.Filled.CheckCircle, null, Modifier.size(56.dp), tint = MaterialTheme.gitColors.added)
                         Text("All changes committed", style = MaterialTheme.typography.titleMedium)
-                        if (state.ahead > 0) Button(onClick = vm::push, enabled = !state.isWorking) {
+                        if (state.ahead > 0) LiquidButton(onClick = vm::push, enabled = !state.isWorking) {
                             Text(if (state.isWorking) "Working…" else "Push ${state.ahead} commit(s)")
                         }
                     }
@@ -669,9 +674,13 @@ private fun CommitBar(
         onMessageChanged(newPrefix + body)
     }
 
-    Surface(tonalElevation = 8.dp, shadowElevation = 8.dp) {
-        Column(Modifier.fillMaxWidth().imePadding().padding(12.dp)) {
-            OutlinedTextField(
+    // One floating glass card holds the message field, the options and both buttons.
+    Box(
+        Modifier.fillMaxWidth().imePadding().padding(horizontal = 12.dp, vertical = 8.dp)
+            .glassPanel(RoundedCornerShape(28.dp), baseAlpha = 0.96f, sheenAlpha = 0.90f, edge = 1.5f),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            GlassTextField(
                 value = message, onValueChange = onMessageChanged,
                 label = { Text("Commit message") },
                 trailingIcon = {
@@ -750,7 +759,7 @@ private fun CommitBar(
                     }
                     if (currentType != null) {
                         Spacer(Modifier.height(6.dp))
-                        OutlinedTextField(
+                        GlassTextField(
                             value = scope,
                             onValueChange = { scope = it; applyType(currentType) },
                             label = { Text("Scope (optional)") },
@@ -788,13 +797,13 @@ private fun CommitBar(
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onCommit, modifier = Modifier.weight(1f).pressScale().glassEdge(CircleShape, 1.2f),
+                LiquidButton(onClick = onCommit, modifier = Modifier.weight(1f).height(52.dp),
                     enabled = !isWorking && hasStaged && message.isNotBlank()) {
                     Icon(Icons.Filled.Check, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Commit")
                 }
-                FilledTonalButton(onClick = onStageCommitPush, modifier = Modifier.weight(1f).pressScale().glassEdge(CircleShape, 1.2f),
+                LiquidTonalButton(onClick = onStageCommitPush, modifier = Modifier.weight(1f).height(52.dp),
                     enabled = !isWorking && hasChanges) {
                     if (isWorking) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     else Text("Commit all + Push", maxLines = 1)
@@ -815,13 +824,13 @@ private fun CommitBar(
                         "Applied automatically whenever you tap Generate. Leave either blank to skip it.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedTextField(
+                    GlassTextField(
                         value = prefix, onValueChange = { prefix = it },
                         label = { Text("Prefix") },
                         placeholder = { Text("e.g. \"[PROJ-123] \"") },
                         singleLine = true, modifier = Modifier.fillMaxWidth(),
                     )
-                    OutlinedTextField(
+                    GlassTextField(
                         value = footer, onValueChange = { footer = it },
                         label = { Text("Footer") },
                         placeholder = { Text("e.g. \"Signed-off-by: you@example.com\"") },

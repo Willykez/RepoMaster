@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.log
 
+import dev.graft.app.ui.components.GlassIconButton
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -142,7 +143,7 @@ fun LogScreen(repoId: Long, onBack: () -> Unit, onOpenDiff: (Long, String) -> Un
         topBar = {
             TopAppBar(
                 title = { RepoTitleBlock(state.repoName.ifBlank { "History" }, state.branch) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface, titleContentColor = MaterialTheme.colorScheme.onSurface, navigationIconContentColor = MaterialTheme.colorScheme.onSurface),
             )
         },

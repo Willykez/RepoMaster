@@ -668,14 +668,14 @@ fun FileExplorerScreen(
                 TopAppBar(
                     title = { Text("${selectedPaths.size} selected", fontWeight = FontWeight.SemiBold) },
                     navigationIcon = {
-                        IconButton(onClick = { selectedPaths = emptySet() }) { Icon(Icons.Filled.Close, "Cancel selection") }
+                        GlassIconButton(onClick = { selectedPaths = emptySet() }) { Icon(Icons.Filled.Close, "Cancel selection") }
                     },
                     actions = {
                         val selectedNodes = state.visibleRows.map { it.node }.filter { it.relativePath in selectedPaths }
-                        IconButton(onClick = { vm.bulkStage(selectedNodes); selectedPaths = emptySet() }, enabled = !state.isBusy) {
+                        GlassIconButton(onClick = { vm.bulkStage(selectedNodes); selectedPaths = emptySet() }, enabled = !state.isBusy) {
                             Icon(Icons.Filled.AddCircleOutline, "Stage selected")
                         }
-                        IconButton(onClick = { showBulkDeleteConfirm = true }, enabled = !state.isBusy) {
+                        GlassIconButton(onClick = { showBulkDeleteConfirm = true }, enabled = !state.isBusy) {
                             Icon(Icons.Filled.Delete, "Delete selected", tint = MaterialTheme.colorScheme.error)
                         }
                     },

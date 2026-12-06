@@ -1,5 +1,7 @@
 package dev.graft.app.ui.screens.remote
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
@@ -131,7 +133,7 @@ fun RemoteScreen(repoId: Long, onBack: () -> Unit, vm: RemoteViewModel = viewMod
         topBar = {
             TopAppBar(
                 title = { Text("Remotes", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface, titleContentColor = MaterialTheme.colorScheme.onSurface, navigationIconContentColor = MaterialTheme.colorScheme.onSurface, actionIconContentColor = MaterialTheme.colorScheme.onSurface),
             )
         },
@@ -167,8 +169,8 @@ fun RemoteScreen(repoId: Long, onBack: () -> Unit, vm: RemoteViewModel = viewMod
             title = { Text("Add Remote") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = newName, onValueChange = { newName = it }, label = { Text("Name (e.g. origin)") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = newUrl, onValueChange = { newUrl = it }, label = { Text("URL") }, modifier = Modifier.fillMaxWidth())
+                    GlassTextField(value = newName, onValueChange = { newName = it }, label = { Text("Name (e.g. origin)") }, modifier = Modifier.fillMaxWidth())
+                    GlassTextField(value = newUrl, onValueChange = { newUrl = it }, label = { Text("URL") }, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = { TextButton(onClick = { vm.addRemote(newName, newUrl); showAdd = false; newName = ""; newUrl = "" }) { Text("Add") } },
@@ -179,7 +181,7 @@ fun RemoteScreen(repoId: Long, onBack: () -> Unit, vm: RemoteViewModel = viewMod
         var editUrl by remember(r) { mutableStateOf(r.fetchUrl) }
         GlassAlertDialog(onDismissRequest = { remoteToEdit = null },
             title = { Text("Edit ${r.name}") },
-            text = { OutlinedTextField(value = editUrl, onValueChange = { editUrl = it }, label = { Text("URL") }, modifier = Modifier.fillMaxWidth()) },
+            text = { GlassTextField(value = editUrl, onValueChange = { editUrl = it }, label = { Text("URL") }, modifier = Modifier.fillMaxWidth()) },
             confirmButton = { TextButton(onClick = { vm.setUrl(r.name, editUrl); remoteToEdit = null }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { remoteToEdit = null }) { Text("Cancel") } })
     }

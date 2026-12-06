@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.apkexplorer
 
+import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassAlertDialog
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
@@ -45,7 +46,7 @@ fun ApkExplorerScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Downloaded APKs", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
     ) { pad ->
@@ -84,7 +85,7 @@ fun ApkExplorerScreen(onBack: () -> Unit) {
                                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            IconButton(onClick = {
+                            GlassIconButton(onClick = {
                                 val intent = ApkInstaller.installIntentForFile(context, apk.file)
                                 try {
                                     context.startActivity(intent)
@@ -94,7 +95,7 @@ fun ApkExplorerScreen(onBack: () -> Unit) {
                             }) {
                                 Icon(Icons.Filled.InstallMobile, "Install", tint = MaterialTheme.colorScheme.primary)
                             }
-                            IconButton(onClick = { pendingDelete = apk }) {
+                            GlassIconButton(onClick = { pendingDelete = apk }) {
                                 Icon(Icons.Filled.Delete, "Delete", tint = MaterialTheme.colorScheme.error)
                             }
                         }

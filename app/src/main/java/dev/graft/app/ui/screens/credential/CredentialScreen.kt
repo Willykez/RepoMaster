@@ -1,5 +1,8 @@
 package dev.graft.app.ui.screens.credential
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.data.github.describe
 import dev.graft.app.data.github.TokenHealthChecker
 import kotlinx.coroutines.launch
@@ -75,7 +78,7 @@ fun CredentialScreen(
             TopAppBar(
                 title = { Text("Credentials", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    GlassIconButton(onClick = onBack) {
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
@@ -188,7 +191,7 @@ private fun CredentialCard(
                     }
                 },
             ) { Text(if (checking) "Checking…" else "Check") }
-            IconButton(onClick = onDelete) {
+            GlassIconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
             }
         }
@@ -223,7 +226,7 @@ private fun CredentialEditorSheet(
             )
             Spacer(Modifier.height(16.dp))
 
-            OutlinedTextField(
+            GlassTextField(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text("Label") },
@@ -233,7 +236,7 @@ private fun CredentialEditorSheet(
             )
             Spacer(Modifier.height(12.dp))
 
-            OutlinedTextField(
+            GlassTextField(
                 value = username,
                 onValueChange = { username = it },
                 label = { Text("GitHub username") },
@@ -242,7 +245,7 @@ private fun CredentialEditorSheet(
             )
             Spacer(Modifier.height(12.dp))
 
-            OutlinedTextField(
+            GlassTextField(
                 value = token,
                 onValueChange = { token = it },
                 label = { Text("Personal Access Token") },
@@ -250,7 +253,7 @@ private fun CredentialEditorSheet(
                 visualTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions.Default,
                 trailingIcon = {
-                    IconButton(onClick = { tokenVisible = !tokenVisible }) {
+                    GlassIconButton(onClick = { tokenVisible = !tokenVisible }) {
                         Icon(
                             if (tokenVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                             contentDescription = "Toggle visibility"
@@ -272,7 +275,7 @@ private fun CredentialEditorSheet(
                 TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
                     Text("Cancel")
                 }
-                Button(
+                LiquidButton(
                     onClick = { onSave(name, username, token) },
                     enabled = name.isNotBlank() && username.isNotBlank() && token.isNotBlank(),
                     modifier = Modifier.weight(1f)

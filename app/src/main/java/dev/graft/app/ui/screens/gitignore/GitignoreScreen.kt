@@ -1,5 +1,7 @@
 package dev.graft.app.ui.screens.gitignore
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
 import androidx.compose.foundation.layout.*
@@ -125,10 +127,10 @@ fun GitignoreScreen(repoId: Long, onBack: () -> Unit, vm: GitignoreViewModel = v
         topBar = {
             TopAppBar(
                 title = { Text(".gitignore", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back") } },
                 actions = {
                     Box {
-                        IconButton(onClick = { showTemplateMenu = true }) {
+                        GlassIconButton(onClick = { showTemplateMenu = true }) {
                             Icon(Icons.Filled.PlaylistAdd, "Insert template")
                         }
                         GlassMenu(expanded = showTemplateMenu, onDismissRequest = { showTemplateMenu = false }) {
@@ -140,7 +142,7 @@ fun GitignoreScreen(repoId: Long, onBack: () -> Unit, vm: GitignoreViewModel = v
                             }
                         }
                     }
-                    IconButton(onClick = vm::save, enabled = !state.isSaving) {
+                    GlassIconButton(onClick = vm::save, enabled = !state.isSaving) {
                         if (state.isSaving) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurface)
                         else Icon(Icons.Filled.Save, "Save")
                     }
@@ -157,7 +159,7 @@ fun GitignoreScreen(repoId: Long, onBack: () -> Unit, vm: GitignoreViewModel = v
                 Text("Edit patterns — one per line. Lines starting with # are comments.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                OutlinedTextField(
+                GlassTextField(
                     value = state.content,
                     onValueChange = vm::onContentChanged,
                     modifier = Modifier.fillMaxSize().imePadding().padding(horizontal = 12.dp, vertical = 4.dp),

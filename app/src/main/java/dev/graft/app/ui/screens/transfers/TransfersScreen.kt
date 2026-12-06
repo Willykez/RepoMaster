@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.transfers
 
+import dev.graft.app.ui.components.GlassIconButton
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -88,7 +89,7 @@ fun TransfersScreen(
                 onBack = onBack,
                 actions = {
                     if (finished.isNotEmpty()) {
-                        IconButton(onClick = vm::clearFinished) { Icon(Icons.Filled.DeleteSweep, "Clear finished") }
+                        GlassIconButton(onClick = vm::clearFinished) { Icon(Icons.Filled.DeleteSweep, "Clear finished") }
                     }
                 },
             )
@@ -188,13 +189,13 @@ private fun TransferRow(task: TransferTask, vm: TransfersViewModel, onOpenRepo: 
                 }
                 when (task.state) {
                     TransferState.QUEUED, TransferState.RUNNING ->
-                        IconButton(onClick = { vm.cancel(task.id) }) { Icon(Icons.Filled.Close, "Cancel") }
+                        GlassIconButton(onClick = { vm.cancel(task.id) }) { Icon(Icons.Filled.Close, "Cancel") }
                     TransferState.FAILED, TransferState.CANCELLED -> {
-                        IconButton(onClick = { vm.retry(task.id) }) { Icon(Icons.Filled.Refresh, "Try again") }
-                        IconButton(onClick = { vm.remove(task.id) }) { Icon(Icons.Filled.Close, "Remove") }
+                        GlassIconButton(onClick = { vm.retry(task.id) }) { Icon(Icons.Filled.Refresh, "Try again") }
+                        GlassIconButton(onClick = { vm.remove(task.id) }) { Icon(Icons.Filled.Close, "Remove") }
                     }
                     TransferState.SUCCEEDED ->
-                        IconButton(onClick = { vm.remove(task.id) }) { Icon(Icons.Filled.Close, "Remove") }
+                        GlassIconButton(onClick = { vm.remove(task.id) }) { Icon(Icons.Filled.Close, "Remove") }
                 }
             }
 

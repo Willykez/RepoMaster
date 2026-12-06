@@ -2,6 +2,8 @@
 
 package dev.graft.app.ui.screens.importzip
 
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -200,7 +202,7 @@ private fun ImportZipSheet(uri: Uri, onClose: () -> Unit) {
                             FilterChip(selected = r.id == repo?.id, onClick = { repoId = r.id }, label = { Text(r.name) })
                         }
                     }
-                    OutlinedTextField(
+                    GlassTextField(
                         sub, { sub = it }, Modifier.fillMaxWidth(), singleLine = true,
                         label = { Text("Folder inside the repository (optional)") },
                     )
@@ -250,7 +252,7 @@ private fun ImportZipSheet(uri: Uri, onClose: () -> Unit) {
                         }
                     }
                     if (p.items.size > 400) Text("Showing 400 of ${p.items.size}. All ticked files are extracted.", style = MaterialTheme.typography.labelSmall)
-                    Button(
+                    LiquidButton(
                         enabled = !busy && repo != null && toWrite.isNotEmpty(),
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {

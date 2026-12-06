@@ -1,5 +1,8 @@
 package dev.graft.app.ui.screens.onboarding
 
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -79,7 +82,7 @@ fun OnboardingScreen() {
 
     @Composable
     fun field(value: String, label: String, secret: Boolean = false, lines: Int = 1, onChange: (String) -> Unit) {
-        OutlinedTextField(
+        GlassTextField(
             value, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = lines == 1, minLines = lines,
             visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         )
@@ -116,7 +119,7 @@ fun OnboardingScreen() {
                             else {
                                 field(user, "GitHub username") { user = it }
                                 field(token, "Personal Access Token", secret = true) { token = it }
-                                Button(enabled = !saving && user.isNotBlank() && token.isNotBlank(), onClick = {
+                                LiquidButton(enabled = !saving && user.isNotBlank() && token.isNotBlank(), onClick = {
                                     saving = true
                                     error = ""
                                     scope.launch {
@@ -143,8 +146,8 @@ fun OnboardingScreen() {
                             Text("Your change:")
                             Text(file, fontFamily = FontFamily.Monospace)
                             field(message, "Commit message") { message = it }
-                            Button(enabled = !committed && message.isNotBlank(), onClick = { committed = true }) { Text("1. Commit") }
-                            Button(enabled = committed && !pushed, onClick = { pushed = true }) { Text("2. Push") }
+                            LiquidButton(enabled = !committed && message.isNotBlank(), onClick = { committed = true }) { Text("1. Commit") }
+                            LiquidButton(enabled = committed && !pushed, onClick = { pushed = true }) { Text("2. Push") }
                             Text(when {
                                 pushed -> "Practice push complete. Nothing was sent anywhere."
                                 committed -> "Committed. A commit stays on your phone until you push."
@@ -157,8 +160,8 @@ fun OnboardingScreen() {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (step > 0) OutlinedButton(onClick = { step-- }, Modifier.weight(1f)) { Text("Back") }
-                Button(enabled = ready && !saving, modifier = Modifier.weight(1f), onClick = {
+                if (step > 0) LiquidOutlinedButton(onClick = { step-- }, Modifier.weight(1f)) { Text("Back") }
+                LiquidButton(enabled = ready && !saving, modifier = Modifier.weight(1f), onClick = {
                     if (step == 1 && (name.isNotBlank() || email.isNotBlank())) {
                         GitIdentityPrefs.set(
                             context,

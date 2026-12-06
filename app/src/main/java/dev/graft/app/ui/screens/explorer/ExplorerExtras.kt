@@ -1,5 +1,9 @@
 package dev.graft.app.ui.screens.explorer
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidTonalButton
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -82,13 +86,13 @@ internal fun FileFilterPanel(
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     Column(modifier) {
-        OutlinedTextField(
+        GlassTextField(
             value = query,
             onValueChange = onQueryChange,
             singleLine = true,
             placeholder = { Text("Find a file by name") },
             leadingIcon = { Icon(Icons.Filled.Search, null) },
-            trailingIcon = { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close search") } },
+            trailingIcon = { GlassIconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close search") } },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).focusRequester(focus),
         )
@@ -245,17 +249,17 @@ internal fun ExplorerActionHeader(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FilledTonalButton(onClick = onGitignore, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+        LiquidTonalButton(onClick = onGitignore, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
             Icon(Icons.Filled.Edit, null, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(".gitignore", style = MaterialTheme.typography.labelLarge)
         }
-        OutlinedButton(onClick = onActions, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+        LiquidOutlinedButton(onClick = onActions, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
             Icon(Icons.Filled.PlayCircleOutline, null, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text("CI Actions", style = MaterialTheme.typography.labelLarge)
         }
-        OutlinedButton(onClick = onFind, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+        LiquidOutlinedButton(onClick = onFind, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
             Icon(Icons.Filled.Search, null, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text("Find file", style = MaterialTheme.typography.labelLarge)

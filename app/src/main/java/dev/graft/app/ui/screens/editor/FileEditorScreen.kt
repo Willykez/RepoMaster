@@ -1,5 +1,7 @@
 package dev.graft.app.ui.screens.editor
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import androidx.activity.compose.BackHandler
@@ -523,16 +525,16 @@ fun FileEditorScreen(
                     actions = {
                         if (canEdit) {
                             if (inlineFind) {
-                                IconButton(onClick = { showFind = true }) { Icon(Icons.Filled.Search, "Find in file") }
+                                GlassIconButton(onClick = { showFind = true }) { Icon(Icons.Filled.Search, "Find in file") }
                             }
-                            IconButton(onClick = vm::undo, enabled = state.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo") }
-                            IconButton(onClick = vm::redo, enabled = state.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "Redo") }
+                            GlassIconButton(onClick = vm::undo, enabled = state.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo") }
+                            GlassIconButton(onClick = vm::redo, enabled = state.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "Redo") }
                             if (wide) {
-                                IconButton(onClick = { showPushDialog = true }, enabled = !state.isSaving) {
+                                GlassIconButton(onClick = { showPushDialog = true }, enabled = !state.isSaving) {
                                     Icon(Icons.Filled.ArrowUpward, "Save, commit & push")
                                 }
                             }
-                            IconButton(onClick = { vm.save() }, enabled = state.isDirty && !state.isSaving) {
+                            GlassIconButton(onClick = { vm.save() }, enabled = state.isDirty && !state.isSaving) {
                                 if (state.isSaving) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                                 else Icon(
                                     Icons.Filled.Save, "Save",
@@ -540,7 +542,7 @@ fun FileEditorScreen(
                                 )
                             }
                             Box {
-                                IconButton(onClick = { showOverflow = true }) { Icon(Icons.Filled.MoreVert, "More") }
+                                GlassIconButton(onClick = { showOverflow = true }) { Icon(Icons.Filled.MoreVert, "More") }
                                 GlassMenu(expanded = showOverflow, onDismissRequest = { showOverflow = false }) {
                                     if (!wide) {
                                         DropdownMenuItem(
@@ -732,7 +734,7 @@ fun FileEditorScreen(
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
+                    GlassTextField(
                         value = input,
                         onValueChange = { input = it.filter { c -> c.isDigit() || c == ':' } },
                         singleLine = true,
@@ -764,7 +766,7 @@ fun FileEditorScreen(
             onDismissRequest = { showPushDialog = false },
             title = { Text("Save, commit & push") },
             text = {
-                OutlinedTextField(
+                GlassTextField(
                     value = commitMessage,
                     onValueChange = { commitMessage = it },
                     label = { Text("Commit message") },
@@ -801,7 +803,7 @@ private fun FindBar(
     Surface(tonalElevation = 3.dp) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                OutlinedTextField(
+                GlassTextField(
                     value = query,
                     onValueChange = onQueryChange,
                     modifier = Modifier.weight(1f).focusRequester(focusRequester),
@@ -816,9 +818,9 @@ private fun FindBar(
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.widthIn(min = 36.dp),
                 )
-                IconButton(onClick = onPrevious, enabled = matchCount > 0) { Icon(Icons.Filled.KeyboardArrowUp, "Previous match") }
-                IconButton(onClick = onNext, enabled = matchCount > 0) { Icon(Icons.Filled.KeyboardArrowDown, "Next match") }
-                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close find") }
+                GlassIconButton(onClick = onPrevious, enabled = matchCount > 0) { Icon(Icons.Filled.KeyboardArrowUp, "Previous match") }
+                GlassIconButton(onClick = onNext, enabled = matchCount > 0) { Icon(Icons.Filled.KeyboardArrowDown, "Next match") }
+                GlassIconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close find") }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 FilterChip(selected = matchCase, onClick = onToggleMatchCase, label = { Text("Aa") })
@@ -829,7 +831,7 @@ private fun FindBar(
             }
             if (replaceOpen) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    OutlinedTextField(
+                    GlassTextField(
                         value = replacement,
                         onValueChange = { replacement = it },
                         modifier = Modifier.weight(1f),

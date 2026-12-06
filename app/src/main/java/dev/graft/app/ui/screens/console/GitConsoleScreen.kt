@@ -1,5 +1,7 @@
 package dev.graft.app.ui.screens.console
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
 import android.app.Application
 import dev.graft.app.ui.theme.gitColors
@@ -518,8 +520,8 @@ fun GitConsoleScreen(repoId: Long, onBack: () -> Unit, vm: GitConsoleViewModel =
                         },
                         enabled = state.history.isNotEmpty(),
                     ) { Icon(Icons.Filled.ContentCopy, "Copy transcript") }
-                    IconButton(onClick = { showHelp = true }) { Icon(Icons.Filled.HelpOutline, "What's supported") }
-                    IconButton(onClick = vm::clear, enabled = state.history.isNotEmpty() && !state.isRunning) { Icon(Icons.Filled.Delete, "Clear") }
+                    GlassIconButton(onClick = { showHelp = true }) { Icon(Icons.Filled.HelpOutline, "What's supported") }
+                    GlassIconButton(onClick = vm::clear, enabled = state.history.isNotEmpty() && !state.isRunning) { Icon(Icons.Filled.Delete, "Clear") }
                 },
             )
         },
@@ -604,7 +606,7 @@ fun GitConsoleScreen(repoId: Long, onBack: () -> Unit, vm: GitConsoleViewModel =
 
                 Text("$", fontFamily = FontFamily.Monospace, color = MaterialTheme.gitColors.added, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 4.dp))
 
-                OutlinedTextField(
+                GlassTextField(
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier
@@ -633,9 +635,9 @@ fun GitConsoleScreen(repoId: Long, onBack: () -> Unit, vm: GitConsoleViewModel =
                 Spacer(Modifier.width(6.dp))
                 if (state.canStop) {
                     // Shell and cloud runs can be interrupted (a cloud stop also cancels the run on GitHub).
-                    IconButton(onClick = vm::stop) { Icon(Icons.Filled.Close, "Stop", tint = MaterialTheme.colorScheme.error) }
+                    GlassIconButton(onClick = vm::stop) { Icon(Icons.Filled.Close, "Stop", tint = MaterialTheme.colorScheme.error) }
                 } else {
-                    IconButton(onClick = { submit() }, enabled = input.isNotBlank() && !state.isRunning) {
+                    GlassIconButton(onClick = { submit() }, enabled = input.isNotBlank() && !state.isRunning) {
                         Icon(Icons.Filled.Send, "Run", tint = MaterialTheme.colorScheme.primary)
                     }
                 }

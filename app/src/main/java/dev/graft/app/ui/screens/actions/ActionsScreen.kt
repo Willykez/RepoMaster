@@ -1,5 +1,9 @@
 package dev.graft.app.ui.screens.actions
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidTonalButton
+import dev.graft.app.ui.components.LiquidButton
 import android.content.Intent
 import dev.graft.app.data.DownloadSaver
 import androidx.compose.material.icons.filled.Download
@@ -338,7 +342,7 @@ fun ActionsScreen(repoId: Long, onBack: () -> Unit, vm: ActionsViewModel = viewM
         topBar = {
             TopAppBar(
                 title = { RepoTitleBlock(state.repoName.ifBlank { "Actions" }, state.branch) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to repos") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to repos") } },
                 actions = {
                     // GitHub's own Actions UI shows things this screen deliberately doesn't try
                     // to replicate — full raw logs, artifact browsing beyond APKs, re-run-with-
@@ -346,7 +350,7 @@ fun ActionsScreen(repoId: Long, onBack: () -> Unit, vm: ActionsViewModel = viewM
                     // of half-reimplementing all of that here.
                     state.fullName?.let { fullName ->
                         val context = LocalContext.current
-                        IconButton(onClick = {
+                        GlassIconButton(onClick = {
                             openUrl(context, "https://github.com/$fullName/actions")
                         }) {
                             Icon(Icons.Filled.Language, "View on GitHub")
@@ -595,11 +599,11 @@ private fun RunCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (run.isActive) {
-                            OutlinedButton(onClick = onCancel, enabled = !busy) { Text("Cancel") }
+                            LiquidOutlinedButton(onClick = onCancel, enabled = !busy) { Text("Cancel") }
                         } else {
-                            OutlinedButton(onClick = onRerun, enabled = !busy) { Text("Re-run") }
+                            LiquidOutlinedButton(onClick = onRerun, enabled = !busy) { Text("Re-run") }
                             if (run.conclusion == "failure") {
-                                OutlinedButton(onClick = onRerunFailed, enabled = !busy) { Text("Re-run failed jobs") }
+                                LiquidOutlinedButton(onClick = onRerunFailed, enabled = !busy) { Text("Re-run failed jobs") }
                             }
                         }
                         if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -692,12 +696,12 @@ private fun ArtifactCard(artifact: WorkflowArtifact, busy: Boolean, onInstall: (
                 busy -> LinearProgressIndicator(Modifier.fillMaxWidth())
                 artifact.expired -> Unit // GitHub has already deleted the archive
                 else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (looksLikeApk) Button(onClick = onInstall) {
+                    if (looksLikeApk) LiquidButton(onClick = onInstall) {
                         Icon(Icons.Filled.GetApp, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Install")
-                    } else OutlinedButton(onClick = onInstall) { Text("Install") }
-                    FilledTonalButton(onClick = onSave) {
+                    } else LiquidOutlinedButton(onClick = onInstall) { Text("Install") }
+                    LiquidTonalButton(onClick = onSave) {
                         Icon(Icons.Filled.Download, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Save to Downloads")
@@ -830,8 +834,8 @@ private fun LogViewer(log: String?, loading: Boolean, header: String, fileName: 
                     Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(onClick = { copy("Error report", report) }) { Text("Copy report") }
-                    FilledTonalButton(onClick = {
+                    LiquidButton(onClick = { copy("Error report", report) }) { Text("Copy report") }
+                    LiquidTonalButton(onClick = {
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_SUBJECT, "Actions error report")
@@ -839,9 +843,9 @@ private fun LogViewer(log: String?, loading: Boolean, header: String, fileName: 
                         }
                         context.startActivity(Intent.createChooser(send, "Share error report"))
                     }) { Text("Share") }
-                    FilledTonalButton(enabled = errors.isNotEmpty(), onClick = { copy("Errors", errorsText) }) { Text("Copy errors") }
-                    FilledTonalButton(onClick = { copy("Full log", lines.joinToString("\n") { it.text }) }) { Text("Copy full log") }
-                    FilledTonalButton(onClick = {
+                    LiquidTonalButton(enabled = errors.isNotEmpty(), onClick = { copy("Errors", errorsText) }) { Text("Copy errors") }
+                    LiquidTonalButton(onClick = { copy("Full log", lines.joinToString("\n") { it.text }) }) { Text("Copy full log") }
+                    LiquidTonalButton(onClick = {
                         saveScope.launch {
                             val saved = runCatching {
                                 DownloadSaver.save(context, fileName, "text/plain", lines.joinToString("\n") { it.text }.toByteArray())

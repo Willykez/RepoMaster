@@ -1,5 +1,7 @@
 package dev.graft.app.ui.screens.clone
 
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassSheet
 import dev.graft.app.ui.components.GlassMenu
 import androidx.compose.foundation.clickable
@@ -165,7 +167,7 @@ fun AddRepoSheet(
             }
 
             if (isClone) {
-                OutlinedTextField(
+                GlassTextField(
                     value = state.url,
                     onValueChange = viewModel::onUrlChanged,
                     label = { Text("Repository URL") },
@@ -175,7 +177,7 @@ fun AddRepoSheet(
                 )
             }
 
-            OutlinedTextField(
+            GlassTextField(
                 value = state.repoName,
                 onValueChange = viewModel::onRepoNameChanged,
                 label = { Text(if (isClone) "Folder name" else "Repository name") },
@@ -183,7 +185,7 @@ fun AddRepoSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            OutlinedTextField(
+            GlassTextField(
                 value = state.branch,
                 onValueChange = viewModel::onBranchChanged,
                 label = { Text(if (isClone) "Branch (optional)" else "Initial branch") },
@@ -257,7 +259,7 @@ fun AddRepoSheet(
                         expanded = credentialMenuExpanded,
                         onExpandedChange = { credentialMenuExpanded = it }
                     ) {
-                        OutlinedTextField(
+                        GlassTextField(
                             value = state.credentials.firstOrNull { it.id == state.selectedCredentialId }?.name
                                 ?: "None (public repo)",
                             onValueChange = {},
@@ -297,7 +299,7 @@ fun AddRepoSheet(
                 Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
 
-            Button(
+            LiquidButton(
                 onClick = if (isClone) viewModel::startClone else viewModel::startCreate,
                 enabled = !state.isCloning,
                 modifier = Modifier.fillMaxWidth()

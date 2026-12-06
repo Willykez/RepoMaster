@@ -1,5 +1,9 @@
 package dev.graft.app.ui.screens.discover
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
 import androidx.compose.foundation.clickable
@@ -44,7 +48,7 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
                 onBack = onBack,
                 actions = {
                     // Also in the top bar, so the inbox is visible without scrolling past the search row.
-                    IconButton(onClick = { showNotifications = true }, enabled = state.credentials.isNotEmpty()) {
+                    GlassIconButton(onClick = { showNotifications = true }, enabled = state.credentials.isNotEmpty()) {
                         Icon(Icons.Filled.Notifications, "Inbox")
                     }
                 },
@@ -61,14 +65,14 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(12.dp)) {
 
-            OutlinedTextField(
+            GlassTextField(
                 value = state.query,
                 onValueChange = vm::onQueryChanged,
                 placeholder = { Text("Search GitHub repos…") },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 trailingIcon = {
-                    IconButton(onClick = vm::search) { Icon(Icons.Filled.Send, "Search") }
+                    GlassIconButton(onClick = vm::search) { Icon(Icons.Filled.Send, "Search") }
                 },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { vm.search() }),
@@ -78,12 +82,12 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
             Spacer(Modifier.height(10.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = vm::loadMyRepos, enabled = state.credentials.isNotEmpty()) {
+                LiquidOutlinedButton(onClick = vm::loadMyRepos, enabled = state.credentials.isNotEmpty()) {
                     Icon(Icons.Filled.Person, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("My Repos")
                 }
-                OutlinedButton(onClick = { showNotifications = true }, enabled = state.credentials.isNotEmpty()) {
+                LiquidOutlinedButton(onClick = { showNotifications = true }, enabled = state.credentials.isNotEmpty()) {
                     Icon(Icons.Filled.Notifications, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Inbox")
@@ -190,13 +194,13 @@ private fun CreateRepoDialog(
                     )
                     Spacer(Modifier.height(10.dp))
                 }
-                OutlinedTextField(
+                GlassTextField(
                     value = name, onValueChange = { name = it },
                     label = { Text("Repo name") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                GlassTextField(
                     value = description, onValueChange = { description = it },
                     label = { Text("Description (optional)") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -220,7 +224,7 @@ private fun CreateRepoDialog(
             }
         },
         confirmButton = {
-            Button(
+            LiquidButton(
                 onClick = { onCreate(name.trim(), description.trim(), isPrivate, autoClone) },
                 enabled = !isCreating && hasCredential && name.isNotBlank(),
             ) {
@@ -271,7 +275,7 @@ private fun DiscoverRepoCard(
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onClone, enabled = !isCloning && !isDeleting, modifier = Modifier.weight(1f)) {
+                LiquidButton(onClick = onClone, enabled = !isCloning && !isDeleting, modifier = Modifier.weight(1f)) {
                     if (isCloning) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                         Spacer(Modifier.width(8.dp))
@@ -283,7 +287,7 @@ private fun DiscoverRepoCard(
                     }
                 }
                 if (isMine) {
-                    OutlinedButton(
+                    LiquidOutlinedButton(
                         onClick = { showDeleteConfirm = true },
                         enabled = !isCloning && !isDeleting,
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -311,7 +315,7 @@ private fun DiscoverRepoCard(
                 )
             },
             confirmButton = {
-                Button(
+                LiquidButton(
                     onClick = { showDeleteConfirm = false; onDelete() },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 ) { Text("Delete from GitHub") }

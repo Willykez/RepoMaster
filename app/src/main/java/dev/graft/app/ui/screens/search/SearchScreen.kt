@@ -1,5 +1,8 @@
 package dev.graft.app.ui.screens.search
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -53,13 +56,13 @@ fun SearchScreen(repoId: Long, onBack: () -> Unit, onOpenResult: (repoId: Long, 
                         fontWeight = FontWeight.SemiBold, maxLines = 1,
                     )
                 },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
         snackbarHost = { SnackbarHost(snack) },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(12.dp)) {
-            OutlinedTextField(
+            GlassTextField(
                 value = state.query,
                 onValueChange = vm::onQueryChanged,
                 placeholder = { Text(if (state.scopeAllRepos) "Search across every repo…" else "Search across every file…") },
@@ -67,7 +70,7 @@ fun SearchScreen(repoId: Long, onBack: () -> Unit, onOpenResult: (repoId: Long, 
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 trailingIcon = {
                     if (state.query.isNotEmpty()) {
-                        IconButton(onClick = { vm.onQueryChanged("") }) { Icon(Icons.Filled.Close, "Clear") }
+                        GlassIconButton(onClick = { vm.onQueryChanged("") }) { Icon(Icons.Filled.Close, "Clear") }
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -86,7 +89,7 @@ fun SearchScreen(repoId: Long, onBack: () -> Unit, onOpenResult: (repoId: Long, 
                     Text("Case sensitive", style = MaterialTheme.typography.bodySmall)
                 }
                 Spacer(Modifier.weight(1f))
-                Button(onClick = vm::search, enabled = state.query.isNotBlank() && !state.isSearching) {
+                LiquidButton(onClick = vm::search, enabled = state.query.isNotBlank() && !state.isSearching) {
                     Text("Search")
                 }
             }

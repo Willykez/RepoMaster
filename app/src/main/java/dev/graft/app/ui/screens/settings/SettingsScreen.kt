@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.settings
 
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassSheet
 import android.Manifest
@@ -429,9 +430,9 @@ private fun GitIdentityDialog(state: SettingsUiState, onSave: (String, String) -
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(12.dp))
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                GlassTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                GlassTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = { TextButton(onClick = { onSave(name, email); onDismiss() }) { Text("Save") } },
@@ -594,7 +595,7 @@ private fun AppearanceSheetContent(context: android.content.Context) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(10.dp))
-                    OutlinedTextField(
+                    GlassTextField(
                         value = customHexInput,
                         onValueChange = { customHexInput = it; customHexError = false },
                         label = { Text("Hex color") },

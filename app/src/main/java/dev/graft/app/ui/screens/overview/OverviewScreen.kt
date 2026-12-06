@@ -1,5 +1,7 @@
 package dev.graft.app.ui.screens.overview
 
+import dev.graft.app.ui.components.LiquidTonalButton
+import dev.graft.app.ui.components.LiquidButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,6 +28,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.filled.Upload
 import dev.graft.app.ui.components.QuietNotice
+import dev.graft.app.ui.components.pressScale
+import dev.graft.app.ui.components.rememberTick
 import dev.graft.app.ui.components.TransferProgressBar
 import dev.graft.app.transfer.statusLine
 import dev.graft.app.transfer.TransferTask
@@ -238,10 +242,10 @@ private fun StatusHero(state: OverviewUiState, onReview: () -> Unit, onResolve: 
             }
             if (state.hasConflicts) {
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = onResolve) { Text("Resolve conflicts") }
+                LiquidButton(onClick = onResolve) { Text("Resolve conflicts") }
             } else if (state.changeCount > 0) {
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = onReview) {
+                LiquidButton(onClick = onReview) {
                     Text("Review & commit")
                     Spacer(Modifier.width(6.dp))
                     Icon(Icons.Filled.ChevronRight, null, Modifier.size(16.dp))
@@ -343,8 +347,10 @@ private fun ActionTile(label: String, icon: ImageVector, highlight: Boolean, onC
             Text(label, maxLines = 1)
         }
     }
-    val m = modifier.height(76.dp)
+    val tick = rememberTick()
+    val m = modifier.height(76.dp).pressScale()
     val shape = MaterialTheme.shapes.large
-    if (highlight) Button(onClick, m, shape = shape) { content() }
-    else FilledTonalButton(onClick, m, shape = shape) { content() }
+    val tapped = { tick(); onClick() }
+    if (highlight) LiquidButton(tapped, m, shape = shape) { content() }
+    else LiquidTonalButton(tapped, m, shape = shape) { content() }
 }

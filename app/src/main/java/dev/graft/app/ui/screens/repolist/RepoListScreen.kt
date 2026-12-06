@@ -1,5 +1,8 @@
 package dev.graft.app.ui.screens.repolist
 
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassAlertDialog
 import dev.graft.app.ui.components.GlassMenu
@@ -117,7 +120,7 @@ fun RepoListScreen(
             TopAppBar(
                 title = {
                     if (showSearch) {
-                        OutlinedTextField(
+                        GlassTextField(
                             value = state.searchQuery,
                             onValueChange = vm::setSearchQuery,
                             placeholder = { Text("Search repos…") },
@@ -495,8 +498,8 @@ private fun StorageAccessBanner(onGrant: () -> Unit, onUseAppStorage: () -> Unit
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onUseAppStorage, modifier = Modifier.weight(1f)) { Text("Use app storage") }
-                Button(onClick = onGrant, modifier = Modifier.weight(1f)) { Text("Grant access") }
+                LiquidOutlinedButton(onClick = onUseAppStorage, modifier = Modifier.weight(1f)) { Text("Use app storage") }
+                LiquidButton(onClick = onGrant, modifier = Modifier.weight(1f)) { Text("Grant access") }
             }
         }
     }
@@ -510,10 +513,10 @@ private fun HomeEmptyState(onAddRepo: () -> Unit, onDiscover: () -> Unit) {
         message = "Clone one, create a new local repo, or browse your GitHub account.",
         action = {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = onDiscover) {
+                LiquidOutlinedButton(onClick = onDiscover) {
                     Icon(Icons.Filled.Explore, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Browse GitHub")
                 }
-                Button(onClick = onAddRepo) {
+                LiquidButton(onClick = onAddRepo) {
                     Icon(Icons.Filled.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Add repo")
                 }
             }
@@ -726,11 +729,11 @@ private fun RepoCard(
                 TransferProgressBlock(transfer, onCancelTransfer)
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = onPull, enabled = !isBusy, modifier = Modifier.weight(1f)) {
+                    LiquidOutlinedButton(onClick = onPull, enabled = !isBusy, modifier = Modifier.weight(1f)) {
                         if (isBusy) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                         else { Icon(Icons.Filled.ArrowDownward, null, Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)); Text("Pull") }
                     }
-                    Button(
+                    LiquidButton(
                         onClick = onPush, enabled = !isBusy, modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.secondary,
