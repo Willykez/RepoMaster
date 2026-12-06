@@ -256,8 +256,8 @@ private fun ImportZipSheet(uri: Uri, onClose: () -> Unit) {
                         enabled = !busy && repo != null && toWrite.isNotEmpty(),
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
-                            val z = zip ?: return@Button
-                            val r = repo ?: return@Button
+                            val z = zip ?: return@LiquidButton
+                            val r = repo ?: return@LiquidButton
                             busy = true
                             scope.launch {
                                 val (written, failed) = withContext(Dispatchers.IO) { extract(z, File(r.fullSavePath), toWrite) }
