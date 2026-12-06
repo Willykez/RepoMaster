@@ -79,7 +79,7 @@ fun LoadingState(modifier: Modifier = Modifier, label: String? = null) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        CircularProgressIndicator()
+        ModernCircularProgress()
         if (label != null) {
             Spacer(Modifier.height(12.dp))
             Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

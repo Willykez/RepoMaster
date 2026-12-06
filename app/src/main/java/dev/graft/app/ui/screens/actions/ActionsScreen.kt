@@ -1,5 +1,7 @@
 package dev.graft.app.ui.screens.actions
 
+import dev.graft.app.ui.components.ModernCircularProgress
+import dev.graft.app.ui.components.ModernLinearProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.LiquidOutlinedButton
 import dev.graft.app.ui.components.LiquidTonalButton
@@ -384,7 +386,7 @@ fun ActionsScreen(repoId: Long, onBack: () -> Unit, vm: ActionsViewModel = viewM
                     "Connect your GitHub account",
                     "Attach a credential with a GitHub token to this repo (Settings → Credentials) to see its workflow runs.",
                 )
-                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ModernCircularProgress() }
                 state.runs.isEmpty() -> EmptyNote("No runs yet", "Push a commit, or add a workflow from the Templates tab, and runs will show up here.")
                 else -> {
                     val context = LocalContext.current
@@ -606,12 +608,12 @@ private fun RunCard(
                                 LiquidOutlinedButton(onClick = onRerunFailed, enabled = !busy) { Text("Re-run failed jobs") }
                             }
                         }
-                        if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        if (busy) ModernCircularProgress(Modifier.size(18.dp), strokeWidth = 2.dp)
                     }
 
                     if (loadingJobs) {
                         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                            ModernCircularProgress(Modifier.size(20.dp), strokeWidth = 2.dp)
                         }
                     } else {
                         jobs?.forEach { job ->
@@ -631,7 +633,7 @@ private fun RunCard(
                     // section entirely rather than showing an empty "Build outputs" header.
                     if (loadingArtifacts) {
                         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                            ModernCircularProgress(Modifier.size(20.dp), strokeWidth = 2.dp)
                         }
                     } else if (!artifacts.isNullOrEmpty()) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
@@ -693,7 +695,7 @@ private fun ArtifactCard(artifact: WorkflowArtifact, busy: Boolean, onInstall: (
                 }
             }
             when {
-                busy -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                busy -> ModernLinearProgress(Modifier.fillMaxWidth())
                 artifact.expired -> Unit // GitHub has already deleted the archive
                 else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (looksLikeApk) LiquidButton(onClick = onInstall) {
@@ -815,7 +817,7 @@ private fun LogViewer(log: String?, loading: Boolean, header: String, fileName: 
         Column(Modifier.padding(10.dp)) {
             if (loading) {
                 Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    ModernCircularProgress(Modifier.size(18.dp), strokeWidth = 2.dp)
                 }
             } else if (log.isNullOrBlank()) {
                 Text("No log output", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

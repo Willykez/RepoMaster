@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.blame
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,7 +56,7 @@ fun BlameScreen(
         snackbarHost = { SnackbarHost(snack) },
     ) { pad ->
         if (state.isLoading) {
-            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { ModernCircularProgress() }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(pad)) {
                 items(state.lines, key = { it.lineNumber }) { line ->

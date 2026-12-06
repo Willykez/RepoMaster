@@ -43,14 +43,14 @@ fun TransferProgressBar(
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
 ) {
     if (task.indeterminate || task.state != TransferState.RUNNING) {
-        LinearProgressIndicator(modifier = modifier, color = color, trackColor = trackColor)
+        ModernLinearProgress(modifier = modifier, color = color, trackColor = trackColor)
     } else {
         val animated by animateFloatAsState(
             targetValue = task.progress,
             animationSpec = tween(durationMillis = 300),
             label = "transferProgress",
         )
-        LinearProgressIndicator(progress = { animated }, modifier = modifier, color = color, trackColor = trackColor)
+        ModernLinearProgress(progress = { animated }, modifier = modifier, color = color, trackColor = trackColor)
     }
 }
 
@@ -70,13 +70,19 @@ fun TransferBanner(
         // While the list animates out it's empty; keep drawing the last task rather than crashing.
         val lead = active.firstOrNull { it.state == TransferState.RUNNING } ?: active.firstOrNull() ?: return@AnimatedVisibility
         val scheme = MaterialTheme.colorScheme
-        Surface(onClick = onClick, color = scheme.primaryContainer, contentColor = scheme.onPrimaryContainer) {
+        val cardShape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+        Surface(
+            onClick = onClick, color = androidx.compose.ui.graphics.Color.Transparent, contentColor = scheme.onPrimaryContainer,
+            shape = cardShape,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                .glassPanel(cardShape, base = scheme.primaryContainer, baseAlpha = 0.96f, sheenAlpha = 0.9f, edge = 1.3f),
+        ) {
             Column {
                 Row(
                     Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CircularProgressIndicator(
+                    ModernCircularProgress(
                         modifier = Modifier.size(18.dp),
                         strokeWidth = 2.dp,
                         color = scheme.onPrimaryContainer,
@@ -104,9 +110,9 @@ fun TransferBanner(
                 }
                 TransferProgressBar(
                     task = lead,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                     color = scheme.primary,
-                    trackColor = scheme.primaryContainer,
+                    trackColor = scheme.onPrimaryContainer.copy(alpha = 0.15f),
                 )
             }
         }

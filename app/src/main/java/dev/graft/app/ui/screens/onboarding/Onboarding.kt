@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.onboarding
 
+import dev.graft.app.ui.components.ModernLinearProgress
 import dev.graft.app.ui.components.LiquidOutlinedButton
 import dev.graft.app.ui.components.LiquidButton
 import dev.graft.app.ui.components.GlassTextField
@@ -94,7 +95,7 @@ fun OnboardingScreen() {
                 Text("Step ${step + 1} of ${titles.size}", Modifier.weight(1f))
                 TextButton(onClick = { Tutorial.finish(context) }) { Text("Skip tutorial") }
             }
-            LinearProgressIndicator(progress = { (step + 1f) / titles.size }, modifier = Modifier.fillMaxWidth())
+            ModernLinearProgress(progress = { (step + 1f) / titles.size }, modifier = Modifier.fillMaxWidth())
             key(step) {
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),

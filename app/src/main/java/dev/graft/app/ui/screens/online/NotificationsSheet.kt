@@ -2,6 +2,7 @@
 
 package dev.graft.app.ui.screens.online
 
+import dev.graft.app.ui.components.ModernLinearProgress
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -81,7 +82,7 @@ fun NotificationsSheet(token: String?, onClose: () -> Unit) {
                     "$problem. The token needs the notifications or repo permission.",
                     color = MaterialTheme.colorScheme.error,
                 )
-                list == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                list == null -> ModernLinearProgress(Modifier.fillMaxWidth())
                 list.isEmpty() -> Text("You're all caught up.")
                 else -> LazyColumn(Modifier.heightIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(list, key = { it.id }) { n ->

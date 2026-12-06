@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.tags
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.LiquidButton
 import dev.graft.app.ui.components.GlassTextField
@@ -160,7 +161,7 @@ fun TagsScreen(repoId: Long, onBack: () -> Unit, vm: TagsViewModel = viewModel()
         snackbarHost = { SnackbarHost(snack) },
     ) { pad ->
         if (state.isLoading) {
-            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { ModernCircularProgress() }
         } else if (state.tags.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {

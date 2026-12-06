@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.remote
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
@@ -147,7 +148,7 @@ fun RemoteScreen(repoId: Long, onBack: () -> Unit, vm: RemoteViewModel = viewMod
         snackbarHost = { SnackbarHost(snack) },
     ) { pad ->
         if (state.isLoading) {
-            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { ModernCircularProgress() }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.remotes.isEmpty()) {

@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.editor
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
@@ -535,7 +536,7 @@ fun FileEditorScreen(
                                 }
                             }
                             GlassIconButton(onClick = { vm.save() }, enabled = state.isDirty && !state.isSaving) {
-                                if (state.isSaving) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                                if (state.isSaving) ModernCircularProgress(Modifier.size(20.dp), strokeWidth = 2.dp)
                                 else Icon(
                                     Icons.Filled.Save, "Save",
                                     tint = if (state.isDirty) MaterialTheme.colorScheme.primary else LocalContentColor.current,
@@ -678,7 +679,7 @@ fun FileEditorScreen(
         }
         Box(Modifier.fillMaxSize().padding(pad)) {
             when {
-                state.isLoading -> CircularProgressIndicator(Modifier.align(androidx.compose.ui.Alignment.Center))
+                state.isLoading -> ModernCircularProgress(Modifier.align(androidx.compose.ui.Alignment.Center))
                 state.isBinaryOrTooLarge -> Column(
                     Modifier.fillMaxSize().padding(32.dp),
                     horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,

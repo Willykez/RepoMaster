@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.conflicts
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.LiquidOutlinedButton
 import dev.graft.app.ui.components.LiquidButton
@@ -50,7 +51,7 @@ fun ConflictsScreen(
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).imePadding()) {
             if (state.isLoading) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { ModernCircularProgress() }
             } else {
                 Surface(color = MaterialTheme.colorScheme.surfaceVariant) {
                     Row(
@@ -121,7 +122,7 @@ fun ConflictsScreen(
                         enabled = !state.isWorking && state.conflictedPaths.isEmpty(),
                         modifier = Modifier.weight(1f),
                     ) {
-                        if (state.isWorking) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                        if (state.isWorking) ModernCircularProgress(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                         else Text("Continue")
                     }
                 }

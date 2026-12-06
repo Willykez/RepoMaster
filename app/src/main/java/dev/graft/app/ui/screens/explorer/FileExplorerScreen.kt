@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.explorer
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassMenu
 import android.app.Application
@@ -691,7 +692,7 @@ fun FileExplorerScreen(
                             Icon(Icons.Filled.Search, "Search this repo")
                         }
                         GlassIconButton(onClick = vm::push, enabled = !state.isBusy) {
-                            if (state.isBusy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                            if (state.isBusy) ModernCircularProgress(Modifier.size(20.dp), strokeWidth = 2.dp)
                             else Icon(Icons.Filled.ArrowUpward, "Push")
                         }
                         Box {
@@ -759,7 +760,7 @@ fun FileExplorerScreen(
                     onClose = { showFilter = false; vm.setFilter("") },
                     modifier = Modifier.fillMaxSize().padding(pad),
                 )
-                state.isLoading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                state.isLoading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { ModernCircularProgress() }
                 state.visibleRows.isEmpty() -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Empty folder", color = MaterialTheme.colorScheme.onSurfaceVariant)

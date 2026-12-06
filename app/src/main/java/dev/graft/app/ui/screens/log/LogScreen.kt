@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.log
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -150,7 +151,7 @@ fun LogScreen(repoId: Long, onBack: () -> Unit, onOpenDiff: (Long, String) -> Un
         snackbarHost = { SnackbarHost(snack) },
     ) { pad ->
         if (state.isLoading) {
-            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { ModernCircularProgress() }
         } else if (state.commits.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {

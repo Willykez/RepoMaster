@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.diff
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import android.app.Application
 import androidx.compose.animation.core.animateFloatAsState
@@ -193,7 +194,7 @@ fun DiffScreen(
         snackbarHost = { SnackbarHost(snack) },
     ) { pad ->
         if (state.isLoading) {
-            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { ModernCircularProgress() }
         } else if (state.sections.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
                 Text("No diff available", color = MaterialTheme.colorScheme.onSurfaceVariant)

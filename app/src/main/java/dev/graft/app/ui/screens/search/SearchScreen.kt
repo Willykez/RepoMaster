@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.search
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.LiquidButton
 import dev.graft.app.ui.components.GlassTextField
@@ -119,7 +120,7 @@ fun SearchScreen(repoId: Long, onBack: () -> Unit, onOpenResult: (repoId: Long, 
 
             when {
                 state.isSearching -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    ModernCircularProgress()
                 }
                 !state.hasSearched -> EmptyState(Icons.Filled.Search, if (state.scopeAllRepos) "Search every tracked repo by content" else "Search this repo's files by content")
                 state.results.isEmpty() -> EmptyState(Icons.Filled.SearchOff, "No matches for \"${state.query}\"")

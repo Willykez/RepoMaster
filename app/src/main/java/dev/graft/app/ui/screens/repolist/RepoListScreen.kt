@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.repolist
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.LiquidOutlinedButton
 import dev.graft.app.ui.components.LiquidButton
 import dev.graft.app.ui.components.GlassTextField
@@ -714,7 +715,7 @@ private fun RepoCard(
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     LiquidOutlinedButton(onClick = onPull, enabled = !isBusy, modifier = Modifier.weight(1f)) {
-                        if (isBusy) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                        if (isBusy) ModernCircularProgress(Modifier.size(14.dp), strokeWidth = 2.dp)
                         else { Icon(Icons.Filled.ArrowDownward, null, Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)); Text("Pull") }
                     }
                     LiquidButton(
@@ -724,7 +725,7 @@ private fun RepoCard(
                             contentColor = MaterialTheme.colorScheme.onSecondary,
                         ),
                     ) {
-                        if (isBusy) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSecondary)
+                        if (isBusy) ModernCircularProgress(Modifier.size(14.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSecondary)
                         else { Icon(Icons.Filled.ArrowUpward, null, Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)); Text("Push") }
                     }
                 }

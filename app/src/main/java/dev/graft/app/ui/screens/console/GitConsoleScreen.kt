@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.console
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
@@ -564,7 +565,7 @@ fun GitConsoleScreen(repoId: Long, onBack: () -> Unit, vm: GitConsoleViewModel =
                     if (state.isRunning) {
                         item {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = MaterialTheme.gitColors.added)
+                                ModernCircularProgress(Modifier.size(14.dp), strokeWidth = 2.dp, color = MaterialTheme.gitColors.added)
                                 Spacer(Modifier.width(8.dp))
                                 Text("running\u2026", fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                             }

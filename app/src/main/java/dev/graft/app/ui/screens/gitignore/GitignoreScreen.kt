@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.gitignore
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassMenu
@@ -143,7 +144,7 @@ fun GitignoreScreen(repoId: Long, onBack: () -> Unit, vm: GitignoreViewModel = v
                         }
                     }
                     GlassIconButton(onClick = vm::save, enabled = !state.isSaving) {
-                        if (state.isSaving) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurface)
+                        if (state.isSaving) ModernCircularProgress(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurface)
                         else Icon(Icons.Filled.Save, "Save")
                     }
                 },
@@ -153,7 +154,7 @@ fun GitignoreScreen(repoId: Long, onBack: () -> Unit, vm: GitignoreViewModel = v
         snackbarHost = { SnackbarHost(snack) },
     ) { pad ->
         if (state.isLoading) {
-            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { ModernCircularProgress() }
         } else {
             Column(Modifier.fillMaxSize().padding(pad)) {
                 Text("Edit patterns — one per line. Lines starting with # are comments.",

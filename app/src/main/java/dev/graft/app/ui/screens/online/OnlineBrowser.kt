@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.online
 
+import dev.graft.app.ui.components.ModernLinearProgress
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -156,7 +157,7 @@ fun OnlineBrowser(fullName: String, token: String?, onClose: () -> Unit) {
                 }
                 if (tab == "Code") Text("/" + (file ?: path), Modifier.padding(16.dp, 4.dp), fontFamily = FontFamily.Monospace)
                 when (val p = page) {
-                    Page.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp))
+                    Page.Loading -> ModernLinearProgress(Modifier.fillMaxWidth().padding(16.dp))
                     is Page.Failed -> Text(p.message, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
                     is Page.Folder -> LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(p.entries, key = { it.path }) { e ->

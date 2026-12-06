@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.clone
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.LiquidButton
 import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassSheet
@@ -305,7 +306,7 @@ fun AddRepoSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (state.isCloning) {
-                    CircularProgressIndicator(
+                    ModernCircularProgress(
                         modifier = Modifier.size(18.dp),
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.onPrimary

@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.changes
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.glassPanel
 import androidx.compose.ui.text.style.TextOverflow
 import dev.graft.app.ui.components.LiquidTonalButton
@@ -197,7 +198,7 @@ fun ChangesScreen(
 
                 if (state.isLoading) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        ModernCircularProgress()
                     }
                 } else if (state.staged.isEmpty() && state.unstaged.isEmpty()) {
                     // Scrollable so pull-to-refresh still works on the empty state.
@@ -805,7 +806,7 @@ private fun CommitBar(
                 }
                 LiquidTonalButton(onClick = onStageCommitPush, modifier = Modifier.weight(1f).height(52.dp),
                     enabled = !isWorking && hasChanges) {
-                    if (isWorking) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    if (isWorking) ModernCircularProgress(Modifier.size(16.dp), strokeWidth = 2.dp)
                     else Text("Commit all + Push", maxLines = 1)
                 }
             }

@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.discover
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.LiquidOutlinedButton
 import dev.graft.app.ui.components.LiquidButton
@@ -129,7 +130,7 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
             }
 
             when {
-                state.isSearching -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                state.isSearching -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ModernCircularProgress() }
                 !state.hasSearched -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Filled.Explore, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -229,7 +230,7 @@ private fun CreateRepoDialog(
                 enabled = !isCreating && hasCredential && name.isNotBlank(),
             ) {
                 if (isCreating) {
-                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                    ModernCircularProgress(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                     Spacer(Modifier.width(8.dp))
                     Text("Creating…")
                 } else {
@@ -277,7 +278,7 @@ private fun DiscoverRepoCard(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LiquidButton(onClick = onClone, enabled = !isCloning && !isDeleting, modifier = Modifier.weight(1f)) {
                     if (isCloning) {
-                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                        ModernCircularProgress(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                         Spacer(Modifier.width(8.dp))
                         Text("Cloning…")
                     } else {
@@ -293,7 +294,7 @@ private fun DiscoverRepoCard(
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     ) {
                         if (isDeleting) {
-                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.error)
+                            ModernCircularProgress(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.error)
                         } else {
                             Icon(Icons.Filled.DeleteOutline, "Delete from GitHub", Modifier.size(16.dp))
                         }

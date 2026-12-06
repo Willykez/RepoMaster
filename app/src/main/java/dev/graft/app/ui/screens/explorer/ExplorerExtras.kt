@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.explorer
 
+import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.LiquidOutlinedButton
 import dev.graft.app.ui.components.LiquidTonalButton
@@ -99,7 +100,7 @@ internal fun FileFilterPanel(
         when {
             query.isBlank() -> Hint("Type part of a file name. Searches the whole repository.")
             isFiltering && results.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                CircularProgressIndicator(Modifier.padding(top = 32.dp))
+                ModernCircularProgress(Modifier.padding(top = 32.dp))
             }
             results.isEmpty() -> Hint("No files match \"${query.trim()}\"")
             else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
