@@ -45,6 +45,8 @@ private object Store {
     }).toString()).apply()
     var active: (Context) -> String? = { p(it).getString("active", null) }
     fun setActive(c: Context, id: String) = p(c).edit().putString("active", id).apply()
+    fun mode(c: Context) = p(c).getString("mode", "plan") ?: "plan"
+    fun setMode(c: Context, v: String) = p(c).edit().putString("mode", v).apply()
     fun think(c: Context) = p(c).getString("think", "auto") ?: "auto"
     fun setThink(c: Context, v: String) = p(c).edit().putString("think", v).apply()
     private fun file(c: Context, repo: Long) = File(c.filesDir, "ai/chat-$repo.json").also { it.parentFile?.mkdirs() }
@@ -80,7 +82,64 @@ private val tools = JSONArray(listOf(
     fn("list_files", "List files and folders in a folder of the repository (empty path = root).", JSONObject().put("path", str("Folder path")), emptyList()),
     fn("read_file", "Read a text file (first 60 KB).", JSONObject().put("path", str("File path")), listOf("path")),
     fn("search_files", "Find text in files; returns matching lines with file and line number.", JSONObject().put("query", str("Text to find")), listOf("query")),
+    fn("write_file", "Create a file or replace it completely.", JSONObject().put("path", str("File path")).put("content", str("Full new content")), listOf("path", "content")),
+    fn("patch_file", "Replace one exact piece of text in a file. old_text must appear exactly once; include enough surrounding lines.", JSONObject().put("path", str("File path")).put("old_text", str("Exact text to replace")).put("new_text", str("Replacement text")), listOf("path", "old_text", "new_text")),
+    fn("delete_file", "Delete a file.", JSONObject().put("path", str("File path")), listOf("path")),
+    fn("propose_plan", "Show the user your plan and wait for approval before changing anything.", JSONObject().put("plan", str("The steps you will take")), listOf("plan")),
 ))
+private val editNames = setOf("write_file", "patch_file", "delete_file")
+
+private class RunLog(val dir: File) {
+    val created = mutableListOf<File>()
+    val backups = mutableListOf<Pair<File, File>>()
+    val count get() = created.size + backups.size
+}
+private class Pending(val title: String, val body: String, val answer: CompletableDeferred<Boolean>)
+
+private fun undoRun(l: RunLog) {
+    l.backups.forEach { (b, o) -> runCatching { b.copyTo(o, overwrite = true) } }
+    l.created.forEach { runCatching { it.delete() } }
+}
+
+/** Changed lines only, plus a "+n -m" summary. */
+private fun lineDiff(old: String, new: String): Pair<String, String> {
+    val a = old.lines(); val b = new.lines()
+    if (a.size > 1200 || b.size > 1200) return "(too large to show a line diff)" to "large change"
+    val t = Array(a.size + 1) { IntArray(b.size + 1) }
+    for (i in a.indices.reversed()) for (j in b.indices.reversed()) t[i][j] = if (a[i] == b[j]) t[i + 1][j + 1] + 1 else maxOf(t[i + 1][j], t[i][j + 1])
+    val out = StringBuilder(); var i = 0; var j = 0; var plus = 0; var minus = 0
+    while (i < a.size || j < b.size) when {
+        i < a.size && j < b.size && a[i] == b[j] -> { i++; j++ }
+        j < b.size && (i == a.size || t[i][j + 1] >= t[i + 1][j]) -> { plus++; if (plus <= 80) out.append("+ ").append(b[j]).append('\n'); j++ }
+        else -> { minus++; if (minus <= 80) out.append("- ").append(a[i]).append('\n'); i++ }
+    }
+    return out.toString().trimEnd() to "+$plus -$minus"
+}
+
+/** Returns (message for the model, diff for the screen). Every change is backed up first so a run can be undone. */
+private fun runEdit(root: File, log: RunLog, name: String, a: JSONObject): Pair<String, String?> = try {
+    val rel = a.optString("path")
+    val f = safe(root, rel) ?: return "Not allowed: protected path" to null
+    val old = if (f.isFile) f.readText() else null
+    val new: String? = when (name) {
+        "write_file" -> a.getString("content").also { if (it.length > 300_000) return "Too large (limit 300 KB)" to null }
+        "patch_file" -> {
+            val src = (old ?: return "No such file" to null).replace("\r\n", "\n")
+            val needle = a.getString("old_text").replace("\r\n", "\n")
+            val n = if (needle.isEmpty()) 0 else src.split(needle).size - 1
+            if (n != 1) return (if (n == 0) "old_text not found. Read the file again and copy the exact text." else "old_text appears $n times. Include more surrounding lines.") to null
+            src.replace(needle, a.optString("new_text", "").replace("\r\n", "\n"))
+        }
+        "delete_file" -> { if (old == null) return "No such file" to null; null }
+        else -> return "Unknown tool" to null
+    }
+    if (old != null && log.backups.none { it.second == f }) {
+        val b = File(log.dir, rel.trimStart('/')); b.parentFile?.mkdirs(); f.copyTo(b, overwrite = true); log.backups += b to f
+    } else if (old == null) log.created += f
+    if (new == null) f.delete() else { f.parentFile?.mkdirs(); f.writeText(new) }
+    val d = lineDiff(old.orEmpty(), new.orEmpty())
+    "${if (new == null) "Deleted" else "Saved"} $rel (${d.second})" to d.first
+} catch (e: Exception) { "Error: ${e.message}" to null }
 
 private fun runTool(root: File, name: String, args: JSONObject): String = try {
     when (name) {
@@ -150,6 +209,15 @@ fun AiAgentScreen(repoId: Long, onClose: () -> Unit) {
     var status by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     var setup by remember { mutableStateOf(false) }
+    var mode by remember { mutableStateOf(Store.mode(context)) }
+    var pending by remember { mutableStateOf<Pending?>(null) }
+    var lastRun by remember { mutableStateOf<RunLog?>(null) }
+    var openDiff by remember { mutableStateOf<String?>(null) }
+    val diffs = remember { mutableStateMapOf<String, Pair<String, String>>() }
+    suspend fun ask(title: String, body: String): Boolean {
+        val d = CompletableDeferred<Boolean>(); pending = Pending(title, body, d)
+        return try { d.await() } finally { pending = null }
+    }
     val provider = providers.firstOrNull { it.id == activeId } ?: providers.firstOrNull()
     val listState = rememberLazyListState()
     LaunchedEffect(msgs.size, live) { if (msgs.isNotEmpty()) listState.animateScrollToItem(msgs.size) }
@@ -165,10 +233,14 @@ fun AiAgentScreen(repoId: Long, onClose: () -> Unit) {
                 val rules = listOf("AGENTS.md", "CLAUDE.md").map { File(root, it) }.firstOrNull { it.isFile }?.readText()?.take(4000).orEmpty()
                 val system = JSONObject().put("role", "system").put("content",
                     "You are an AI coding assistant inside RepoMaster, working on the Git repository \"${repo.name}\". " +
-                        "For now you can only read: list_files, read_file, search_files. Read the files you need before answering, be concise, " +
-                        "and never ask for or repeat secrets." + if (rules.isNotEmpty()) "\n\nProject instructions:\n$rules" else "")
+                        "Tools: list_files, read_file, search_files, write_file, patch_file, delete_file, propose_plan. Read the files you need first. " +
+                        "Prefer patch_file for small edits. " + (if (mode == "plan") "Before changing anything call propose_plan and wait for approval. " else "") +
+                        "Be concise and never ask for or repeat secrets." + if (rules.isNotEmpty()) "\n\nProject instructions:\n$rules" else "")
                 val key = TokenCrypto.decrypt(p.keyEnc)
                 var dropThink = false
+                var planApproved = false
+                val log = RunLog(File(context.cacheDir, "ai-undo/${System.currentTimeMillis()}"))
+                try {
                 for (round in 1..12) {
                     live = ""; status = if (round == 1) "Thinking…" else "Working…"
                     val reply = withContext(Dispatchers.IO) {
@@ -187,12 +259,23 @@ fun AiAgentScreen(repoId: Long, onClose: () -> Unit) {
                     live = null; msgs += reply
                     val calls = reply.optJSONArray("tool_calls") ?: break
                     for (i in 0 until calls.length()) {
-                        val c = calls.getJSONObject(i); val f = c.getJSONObject("function")
-                        status = "Running ${f.getString("name")}…"
-                        val result = withContext(Dispatchers.IO) { runTool(root, f.getString("name"), runCatching { JSONObject(f.getString("arguments")) }.getOrDefault(JSONObject())) }
+                        val c = calls.getJSONObject(i); val f = c.getJSONObject("function"); val name = f.getString("name")
+                        val args = runCatching { JSONObject(f.getString("arguments")) }.getOrDefault(JSONObject())
+                        status = "Running $name…"
+                        val result: String = when {
+                            name == "propose_plan" ->
+                                if (ask("Plan", args.optString("plan"))) { planApproved = true; "Plan approved. Go ahead." } else "The user rejected the plan. Ask what to change, or revise it."
+                            name in editNames -> when {
+                                mode == "plan" && !planApproved -> "Blocked: call propose_plan and wait for approval before editing."
+                                mode == "ask" && !ask("Allow $name", args.optString("path")) -> "The user declined this edit."
+                                else -> withContext(Dispatchers.IO) { runEdit(root, log, name, args) }.let { (res, diff) -> if (diff != null) diffs[c.getString("id")] = res to diff; res }
+                            }
+                            else -> withContext(Dispatchers.IO) { runTool(root, name, args) }
+                        }
                         msgs += JSONObject().put("role", "tool").put("tool_call_id", c.getString("id")).put("content", result.take(20_000))
                     }
                 }
+                } finally { if (log.count > 0) lastRun = log }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -221,20 +304,52 @@ fun AiAgentScreen(repoId: Long, onClose: () -> Unit) {
                         FilterChip(selected = think == l, onClick = { think = l; Store.setThink(context, l) }, label = { Text(l) })
                     }
                 }
+                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Mode", style = MaterialTheme.typography.labelMedium)
+                    listOf("plan" to "Plan first", "ask" to "Ask each", "auto" to "Auto").forEach { (k, l) ->
+                        FilterChip(selected = mode == k, onClick = { mode = k; Store.setMode(context, k) }, label = { Text(l) })
+                    }
+                }
                 LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (msgs.isEmpty() && live == null) item { Text("Ask about this repository. It can list, read and search files now; editing, git and builds come next.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    if (msgs.isEmpty() && live == null) item { Text("Ask about this repository, or ask for a change. In Plan first mode it shows its plan and waits for your approval. Edits appear in the Changes tab, and you can undo a run here.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     items(msgs.toList()) { m ->
                         when (m.getString("role")) {
                             "user" -> AppCard(Modifier.fillMaxWidth()) { Text(m.getString("content"), Modifier.padding(12.dp)) }
                             "assistant" -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 if (m.optString("content").isNotBlank()) SelectionContainerText(m.getString("content"))
-                                m.optJSONArray("tool_calls")?.let { a -> for (i in 0 until a.length()) { val f = a.getJSONObject(i).getJSONObject("function"); Text("🔧 ${f.getString("name")} ${f.getString("arguments").take(80)}", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                                m.optJSONArray("tool_calls")?.let { a -> for (i in 0 until a.length()) { val id = a.getJSONObject(i).optString("id"); val f = a.getJSONObject(i).getJSONObject("function")
+                                    val d = diffs[id]
+                                    if (d != null) {
+                                        AppCard(Modifier.fillMaxWidth(), onClick = { openDiff = if (openDiff == id) null else id }) {
+                                            Column(Modifier.padding(10.dp)) {
+                                                Text("✏️ " + d.first, fontSize = 13.sp)
+                                                if (openDiff == id) Text(d.second, fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                                            }
+                                        }
+                                    } else Text("🔧 ${f.getString("name")} ${f.getString("arguments").take(80)}", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
                             }
                             "error" -> Text(m.getString("content"), color = MaterialTheme.colorScheme.error)
                             else -> Unit
                         }
                     }
                     live?.let { t -> item { if (t.isEmpty()) ModernCircularProgress(Modifier.size(20.dp), strokeWidth = 2.dp) else SelectionContainerText(t) } }
+                }
+                pending?.let { p ->
+                    AppCard(Modifier.padding(horizontal = 12.dp).fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(if (p.title == "Plan") "The AI proposes a plan" else p.title, style = MaterialTheme.typography.titleSmall)
+                            SelectionContainerText(p.body.take(2000))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LiquidButton(onClick = { p.answer.complete(true) }) { Text(if (p.title == "Plan") "Approve plan" else "Allow") }
+                                LiquidOutlinedButton(onClick = { p.answer.complete(false) }) { Text("Reject") }
+                            }
+                        }
+                    }
+                }
+                lastRun?.takeIf { it.count > 0 && job == null }?.let { r ->
+                    LiquidTonalButton(onClick = { scope.launch { withContext(Dispatchers.IO) { undoRun(r) }; lastRun = null; android.widget.Toast.makeText(context, "Undone", android.widget.Toast.LENGTH_SHORT).show() } }, modifier = Modifier.padding(horizontal = 12.dp)) {
+                        Text("Undo last run (${r.count} file(s))")
+                    }
                 }
                 status?.let { Text(it, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 Text("Files you ask about are sent to your AI provider. .env files and keys are never read.", Modifier.padding(horizontal = 16.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
