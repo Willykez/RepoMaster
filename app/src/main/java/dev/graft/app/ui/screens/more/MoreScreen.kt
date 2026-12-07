@@ -1,5 +1,8 @@
 package dev.graft.app.ui.screens.more
 
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.animation.core.animateFloatAsState
 import dev.graft.app.ui.theme.gitColors
 import androidx.compose.animation.core.spring
@@ -85,6 +88,8 @@ fun MoreScreen(
     onOpenActions: () -> Unit,
     onOpenConsole: () -> Unit,
 ) {
+    var showAi by remember { mutableStateOf(false) }
+    if (showAi && repoId != null) dev.graft.app.ai.AiAgentScreen(repoId) { showAi = false }
     val context = LocalContext.current
     val repoInfo by produceState<Pair<String, String>?>(initialValue = null, repoId) {
         value = if (repoId == null) null else {
@@ -117,6 +122,7 @@ fun MoreScreen(
             tools = listOf(
                 ToolTile("Actions", Icons.Filled.PlayCircleOutline, onOpenActions, tint = MaterialTheme.colorScheme.secondary),
                 ToolTile("Console", Icons.Filled.Terminal, onOpenConsole),
+                ToolTile("AI agent", Icons.Filled.AutoAwesome, { showAi = true }),
             ),
         ),
     )
