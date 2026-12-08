@@ -5,6 +5,12 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
+kotlin {
+  compilerOptions {
+    freeCompilerArgs.add("-opt-in=androidx.compose.material3.ExperimentalMaterial3Api")
+  }
+}
+
 android {
   namespace = "dev.graft.app"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
@@ -111,7 +117,6 @@ dependencies {
   implementation(libs.androidx.compose.ui.graphics)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.core.ktx)
-  implementation(libs.androidx.documentfile)
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.lifecycle.viewmodel.compose)
