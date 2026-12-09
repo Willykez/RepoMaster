@@ -78,7 +78,6 @@ import dev.graft.app.ai.data.ThemeMode
 import dev.graft.app.ai.ui.components.FileTreeBottomSheet
 import dev.graft.app.ai.ui.components.NewProjectSheet
 import dev.graft.app.ai.data.organizer.WizardPhase
-import dev.graft.app.ai.ui.screens.OrganizerActions
 import dev.graft.app.ai.viewmodel.AppUiState
 import dev.graft.app.ai.ui.components.HistorySidebarContent
 import dev.graft.app.ai.ui.components.ProjectPickerSheet
