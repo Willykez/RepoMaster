@@ -1,5 +1,6 @@
 package dev.graft.app.ai.ui.components
 
+import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -107,6 +108,10 @@ private fun iconFor(toolName: String): ImageVector = when (toolName) {
     ToolRegistry.MOVE_FILE -> Icons.AutoMirrored.Filled.ArrowForward
     ToolRegistry.DELETE_FILE -> Icons.Default.Delete
     ToolRegistry.SEARCH_FILES -> Icons.Default.Search
+    "git_command" -> Icons.Default.Terminal
+    "build_errors", "list_workflow_runs", "rerun_failed_jobs", "run_workflow" -> Icons.Default.Build
+    "list_pull_requests", "get_pull_request", "create_pull_request", "merge_pull_request" -> Icons.Default.AccountTree
+    "list_releases", "generate_release_notes", "create_release" -> Icons.Default.RocketLaunch
     else -> Icons.Default.Description
 }
 
@@ -119,6 +124,8 @@ private fun labelFor(toolName: String, status: ToolStatus): String {
         ToolRegistry.MOVE_FILE -> if (done) "Moved" else "Moving"
         ToolRegistry.DELETE_FILE -> if (done) "Deleted" else "Deleting"
         ToolRegistry.SEARCH_FILES -> if (done) "Searched" else "Searching"
+        "git_command" -> if (done) "Git" else "Running git"
+        "build_errors" -> if (done) "Checked build errors" else "Checking build errors"
         else -> toolName.replace('_', ' ').replaceFirstChar { it.uppercase() }
     }
 }

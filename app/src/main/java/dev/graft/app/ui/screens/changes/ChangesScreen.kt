@@ -112,7 +112,7 @@ fun ChangesScreen(
                     if (state.ciApplicable) {
                         val run = state.ciRun
                         GlassIconButton(onClick = {
-                        dev.graft.app.ai.AiOverlay.open(repoId, "Review my uncommitted changes: run git diff, point out bugs or risks, and suggest a commit message.")
+                        dev.graft.app.ai.AiOverlay.openAndAsk(repoId, "Review my uncommitted changes: run git diff, point out bugs or risks, and suggest a commit message.")
                     }) { Icon(Icons.Filled.AutoAwesome, "Ask AI to review") }
                     GlassIconButton(onClick = onOpenActions) {
                             if (run == null) {

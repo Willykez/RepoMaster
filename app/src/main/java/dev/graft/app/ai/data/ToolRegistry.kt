@@ -126,6 +126,11 @@ object ToolRegistry {
         if (mode == AgentMode.PLAN && flags.fileReadWriteEnabled) add(proposePlanTool)
         add(askUserTool) // asking changes nothing on disk
         add(gitCommandTool); add(buildErrorsTool)
+        dev.graft.app.ai.GitHubTools.specs.forEach { sp ->
+            val props = sp.params.map { it.first to it.second } + if (sp.mutating) listOf("approved" to "true only after the user approved") else emptyList()
+            add(tool(sp.name, sp.description + if (sp.mutating) " Needs approved=true, set only after the user agreed through ask_user." else "",
+                obj(sp.params.filter { it.third }.map { it.first }, *props.toTypedArray())))
+        }
     }
 
     /** The Organizer's AI reorganize mode. Always plans first, so it always has propose_plan. */

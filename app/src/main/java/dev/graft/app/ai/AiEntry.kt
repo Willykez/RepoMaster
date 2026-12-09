@@ -26,8 +26,12 @@ object AiOverlay {
         private set
     var prompt: String? = null
 
-    fun open(id: Long, firstMessage: String? = null) { prompt = firstMessage; repoId = id }
-    fun close() { repoId = null }
+    /** Opens the AI on a repository with an empty chat. Nothing is sent. */
+    fun open(id: Long) { prompt = null; repoId = id }
+
+    /** Opens the AI and sends [firstMessage] for you. Only for buttons whose label says what will be asked. */
+    fun openAndAsk(id: Long, firstMessage: String) { prompt = firstMessage; repoId = id }
+    fun close() { prompt = null; repoId = null }
 }
 
 /** Drawn over the whole app (not in a dialog), so the system bars and the Back button behave normally. */
@@ -54,6 +58,8 @@ fun AiAgentScreen(repoId: Long, onClose: () -> Unit) {
                 ).ifBlank { "(done)" }
             }
         }
+        GitHubTools.ctx = Regex("github\\.com[/:]([^/]+/[^/]+?)(\\.git)?$").find(repo.cloneUrl.trim())?.groupValues?.get(1)
+            ?.let { full -> credential?.token?.let { GitHubTools.Ctx(full, it) } }
         RepoBridge.buildErrors = { RepoBridge.errorsOfLatestFailedBuild(repo.cloneUrl, credential?.token) }
         vm.openLocalRepo(repo.name, repo.fullSavePath)
         AiOverlay.prompt?.let { first ->
@@ -63,7 +69,7 @@ fun AiAgentScreen(repoId: Long, onClose: () -> Unit) {
             vm.sendMessage(first)
         }
     }
-    DisposableEffect(Unit) { onDispose { RepoBridge.git = null; RepoBridge.buildErrors = null } }
+    DisposableEffect(Unit) { onDispose { RepoBridge.git = null; RepoBridge.buildErrors = null; GitHubTools.ctx = null } }
     // Registered first, so the agent's own Back handling (drawer, tabs, open files) wins; this is the last resort.
     BackHandler(onBack = onClose)
     NexusForgeTheme {

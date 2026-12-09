@@ -157,7 +157,7 @@ class AgentRunner(
                     val live = ordered.map { (key, c) ->
                         val args = c.arguments.toString()
                         val name = c.name.ifBlank { "unknown_tool" }
-                        val path = PartialJson.string(args, "path") ?: PartialJson.string(args, "archiveName") ?: PartialJson.string(args, "from")
+                        val path = PartialJson.string(args, "path") ?: PartialJson.string(args, "archiveName") ?: PartialJson.string(args, "from") ?: PartialJson.string(args, "command") ?: PartialJson.string(args, "number")?.let { "#$it" } ?: PartialJson.string(args, "tag") ?: PartialJson.string(args, "title") ?: PartialJson.string(args, "workflow")
                         val complete = Heuristics.argumentsComplete(args)
                         ToolChip(
                             toolName = name, path = path, status = ToolStatus.RUNNING, callKey = key,
@@ -469,6 +469,7 @@ class AgentRunner(
         val denied = "Error: file access is disabled in the Settings capability toggles"
         return try {
             when (name) {
+                in dev.graft.app.ai.GitHubTools.names -> Exec(dev.graft.app.ai.GitHubTools.run(name, args ?: org.json.JSONObject()))
                 "git_command" -> Exec(dev.graft.app.ai.RepoBridge.runGit(args.str("command"), args.str("approved").equals("true", ignoreCase = true)))
                 "build_errors" -> Exec(dev.graft.app.ai.RepoBridge.buildErrors?.invoke() ?: "Error: not available")
                 ToolRegistry.LIST_FILES -> Exec(engine.listFilesAsText(args.str("path")))
