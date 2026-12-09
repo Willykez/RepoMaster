@@ -111,7 +111,10 @@ fun ChangesScreen(
                     // it opens the full Actions tab for run details / logs / re-run.
                     if (state.ciApplicable) {
                         val run = state.ciRun
-                        GlassIconButton(onClick = onOpenActions) {
+                        GlassIconButton(onClick = {
+                        dev.graft.app.ai.AiOverlay.open(repoId, "Review my uncommitted changes: run git diff, point out bugs or risks, and suggest a commit message.")
+                    }) { Icon(Icons.Filled.AutoAwesome, "Ask AI to review") }
+                    GlassIconButton(onClick = onOpenActions) {
                             if (run == null) {
                                 Icon(Icons.Filled.PlayCircleOutline, "Actions", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             } else {

@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
                         val sheetBlur by animateDpAsState(if (SheetBlur.openSheets > 0) 20.dp else 0.dp, label = "sheetBlur")
                         Box(Modifier.fillMaxSize().then(if (sheetBlur > 0.dp) Modifier.blur(sheetBlur) else Modifier)) { GraftApp() }
                         ImportZipHost()
+                        dev.graft.app.ai.AiOverlayHost()
                         if (tutorial) OnboardingScreen() // overlay keeps navigation state underneath
                     }
                 }

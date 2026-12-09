@@ -88,8 +88,6 @@ fun MoreScreen(
     onOpenActions: () -> Unit,
     onOpenConsole: () -> Unit,
 ) {
-    var showAi by remember { mutableStateOf(false) }
-    if (showAi && repoId != null) dev.graft.app.ai.AiAgentScreen(repoId) { showAi = false }
     val context = LocalContext.current
     val repoInfo by produceState<Pair<String, String>?>(initialValue = null, repoId) {
         value = if (repoId == null) null else {
@@ -122,7 +120,7 @@ fun MoreScreen(
             tools = listOf(
                 ToolTile("Actions", Icons.Filled.PlayCircleOutline, onOpenActions, tint = MaterialTheme.colorScheme.secondary),
                 ToolTile("Console", Icons.Filled.Terminal, onOpenConsole),
-                ToolTile("AI agent", Icons.Filled.AutoAwesome, { showAi = true }),
+                ToolTile("AI agent", Icons.Filled.AutoAwesome, { repoId?.let { dev.graft.app.ai.AiOverlay.open(it) } }),
             ),
         ),
     )

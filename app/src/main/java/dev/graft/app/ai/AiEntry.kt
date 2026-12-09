@@ -1,13 +1,15 @@
 package dev.graft.app.ai
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.graft.app.App
+import dev.graft.app.ai.data.ProjectSource
 import dev.graft.app.ai.ui.theme.NexusForgeTheme
 import dev.graft.app.ai.viewmodel.AppViewModel
 import dev.graft.app.data.GitIdentityPrefs
@@ -15,9 +17,27 @@ import dev.graft.app.git.GitConsoleInterpreter
 import dev.graft.app.git.GitEngine
 import dev.graft.app.git.GitResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-/** The Nexus Forge agent, full screen, working on the folder of one RepoMaster repository. */
+/** Which repository the AI is open on, and an optional first message to send for you. */
+object AiOverlay {
+    var repoId by mutableStateOf<Long?>(null)
+        private set
+    var prompt: String? = null
+
+    fun open(id: Long, firstMessage: String? = null) { prompt = firstMessage; repoId = id }
+    fun close() { repoId = null }
+}
+
+/** Drawn over the whole app (not in a dialog), so the system bars and the Back button behave normally. */
+@Composable
+fun AiOverlayHost() {
+    val id = AiOverlay.repoId ?: return
+    AiAgentScreen(id) { AiOverlay.close() }
+}
+
+/** The Nexus Forge agent, full screen, working on the folder of the selected RepoMaster repository. */
 @Composable
 fun AiAgentScreen(repoId: Long, onClose: () -> Unit) {
     val context = LocalContext.current
@@ -26,7 +46,6 @@ fun AiAgentScreen(repoId: Long, onClose: () -> Unit) {
     LaunchedEffect(repoId) {
         val repo = withContext(Dispatchers.IO) { app.repoRepository.getById(repoId) } ?: return@LaunchedEffect
         val credential = if (repo.credentialId != 0L) app.credentialRepository.getById(repo.credentialId) else null
-        vm.openLocalRepo(repo.name, repo.fullSavePath)
         RepoBridge.git = { command ->
             when (val opened = GitEngine.openRepo(repo.fullSavePath)) {
                 is GitResult.Error -> "Error: ${opened.message}"
@@ -36,9 +55,18 @@ fun AiAgentScreen(repoId: Long, onClose: () -> Unit) {
             }
         }
         RepoBridge.buildErrors = { RepoBridge.errorsOfLatestFailedBuild(repo.cloneUrl, credential?.token) }
+        vm.openLocalRepo(repo.name, repo.fullSavePath)
+        AiOverlay.prompt?.let { first ->
+            AiOverlay.prompt = null
+            vm.state.first { (it.activeProject?.source as? ProjectSource.AttachedFolder)?.treeUri == "file://${repo.fullSavePath}" }
+            vm.newChat()
+            vm.sendMessage(first)
+        }
     }
     DisposableEffect(Unit) { onDispose { RepoBridge.git = null; RepoBridge.buildErrors = null } }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        NexusForgeTheme { NexusForgeApp(vm) }
+    // Registered first, so the agent's own Back handling (drawer, tabs, open files) wins; this is the last resort.
+    BackHandler(onBack = onClose)
+    NexusForgeTheme {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { NexusForgeApp(vm, onExit = onClose) }
     }
 }

@@ -86,7 +86,6 @@ import dev.graft.app.ai.ui.components.ModelPickerSheet
 import dev.graft.app.ai.ui.components.ProviderEditorSheet
 import dev.graft.app.ai.ui.screens.ChatScreen
 import dev.graft.app.ai.ui.screens.HistoryScreen
-import dev.graft.app.ai.ui.screens.OrganizerScreen
 import dev.graft.app.ai.ui.screens.SettingsScreen
 import dev.graft.app.ai.ui.screens.WorkspaceScreen
 import dev.graft.app.ai.ui.theme.NexusForgeTheme
@@ -109,7 +108,7 @@ private fun shareText(context: android.content.Context, text: String) {
 }
 
 @Composable
-fun NexusForgeApp(viewModel: AppViewModel) {
+fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
     val shareContext = androidx.compose.ui.platform.LocalContext.current
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -145,8 +144,10 @@ fun NexusForgeApp(viewModel: AppViewModel) {
         BackHandler { viewModel.selectTab(AppTab.CHAT) }
     } else {
         var lastBackPressAt by remember { mutableLongStateOf(0L) }
+        // Back from Chat leaves the AI and returns to the repository (it used to close the whole app).
+        BackHandler { onExit() }
         val activity = context as? Activity
-        BackHandler {
+        BackHandler(enabled = false) {
             val now = System.currentTimeMillis()
             if (now - lastBackPressAt < EXIT_CONFIRM_WINDOW_MS) {
                 activity?.finish()
@@ -170,7 +171,6 @@ fun NexusForgeApp(viewModel: AppViewModel) {
     val tabs = listOf(
         AppTab.CHAT to Icons.Default.Chat,
         AppTab.WORKSPACE to Icons.Default.Folder,
-        AppTab.ORGANIZER to Icons.Default.MergeType,
         AppTab.HISTORY to Icons.Default.History,
         AppTab.SETTINGS to Icons.Default.Settings
     )
@@ -274,28 +274,12 @@ fun NexusForgeApp(viewModel: AppViewModel) {
                 )
             },
             bottomBar = {
-                if (!isWide) {
-                    Column {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.background, tonalElevation = 0.dp) {
-                            tabs.forEach { (tab, icon) ->
-                                NavigationBarItem(
-                                    selected = state.currentTab == tab,
-                                    onClick = { viewModel.selectTab(tab) },
-                                    icon = { Icon(icon, contentDescription = tab.label) },
-                                    label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
+                dev.graft.app.ui.navigation.LiquidTabBar(
+                    tabs = tabs.map { (tab, icon) -> icon to tab.label },
+                    selectedIndex = tabs.indexOfFirst { it.first == state.currentTab }.coerceAtLeast(0),
+                    badges = emptyList(),
+                    onSelect = { viewModel.selectTab(tabs[it].first) },
+                )
             }
         ) { padding ->
             Row(Modifier.padding(padding).fillMaxSize()) {
@@ -347,7 +331,7 @@ fun NexusForgeApp(viewModel: AppViewModel) {
                                 onShareChat = { shareText(shareContext, viewModel.exportChatMarkdown()) }
                             )
                             AppTab.WORKSPACE -> WorkspaceHost(state, viewModel, onAttachFolder = { folderPicker.launch(null) }, onImportZip = { zipPicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) })
-                            AppTab.ORGANIZER -> OrganizerHost(state, viewModel)
+                            AppTab.ORGANIZER -> Unit
                             AppTab.HISTORY -> HistoryScreen(
                                 sessions = state.sessionSummaries, onOpen = viewModel::loadSession, onDelete = viewModel::deleteSession,
                                 activeSessionId = state.sessionId
@@ -461,34 +445,4 @@ private fun WorkspaceHost(state: AppUiState, viewModel: AppViewModel, onAttachFo
 }
 
 /** Connects the Organizer screen (overview, Cleanup Wizard, import) to the view model. */
-@Composable
-private fun OrganizerHost(state: AppUiState, viewModel: AppViewModel) {
-    OrganizerScreen(
-        state = state,
-        actions = OrganizerActions(
-            selectProject = viewModel::selectOrganizerProject,
-            rescan = viewModel::analyzeOrganizerProject,
-            aiReview = viewModel::runAiReview,
-            startWizard = viewModel::startWizard,
-            wizardBegin = viewModel::wizardBegin,
-            wizardDecide = viewModel::wizardDecide,
-            wizardBack = viewModel::wizardBack,
-            wizardToggle = viewModel::wizardToggle,
-            closeWizard = viewModel::closeWizard,
-            applyWizard = viewModel::applyWizard,
-            undo = viewModel::undoCleanup,
-            importDump = viewModel::organizeDump,
-            viewWorkspace = { project -> viewModel.openProjectInWorkspace(project); viewModel.selectTab(AppTab.WORKSPACE) },
-            startReorganize = viewModel::startAiReorganize,
-            stopReorganize = viewModel::stopAiReorganize,
-            resetReorganize = viewModel::resetAiReorganize,
-            answerQuestion = viewModel::answerQuestion,
-            detectDump = viewModel::detectDump,
-            updateImportPath = viewModel::updateImportPath,
-            toggleImport = viewModel::toggleImportFile,
-            arrangeImport = viewModel::arrangeImportByPackage,
-            clearImport = viewModel::clearImport,
-            confirmImport = viewModel::confirmImport
-        )
-    )
-}
+
