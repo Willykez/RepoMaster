@@ -182,7 +182,7 @@ fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
         drawerState = drawerState,
         drawerContent = {
             HistorySidebarContent(
-                sessions = state.sessionSummaries,
+                sessions = state.sessionSummaries.filter { it.projectId == state.activeProject?.id || (it.projectId == null && it.projectLabel == state.activeProject?.name) },
                 providerStatusLabel = providerStatusLabel,
                 isProviderReady = isProviderReady,
                 onNewChat = { viewModel.newChat(); viewModel.selectTab(AppTab.CHAT); scope.launch { drawerState.close() } },
@@ -332,7 +332,7 @@ fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
                             AppTab.WORKSPACE -> WorkspaceHost(state, viewModel, onAttachFolder = { folderPicker.launch(null) }, onImportZip = { zipPicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) })
                             AppTab.ORGANIZER -> Unit
                             AppTab.HISTORY -> HistoryScreen(
-                                sessions = state.sessionSummaries, onOpen = viewModel::loadSession, onDelete = viewModel::deleteSession,
+                                sessions = state.sessionSummaries.filter { it.projectId == state.activeProject?.id || (it.projectId == null && it.projectLabel == state.activeProject?.name) }, onOpen = viewModel::loadSession, onDelete = viewModel::deleteSession,
                                 activeSessionId = state.sessionId
                             )
                             AppTab.SETTINGS -> SettingsScreen(

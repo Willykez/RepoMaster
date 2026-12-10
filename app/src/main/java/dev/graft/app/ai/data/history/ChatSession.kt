@@ -52,5 +52,6 @@ data class ChatSessionSummary(
     val title: String,
     val providerLabel: String,
     val projectLabel: String,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val projectId: String? = null
 )

@@ -41,7 +41,8 @@ class ChatHistoryStore(context: Context) {
                 title = session.title,
                 providerLabel = session.providerLabel,
                 projectLabel = session.projectLabel,
-                updatedAt = session.updatedAt
+                updatedAt = session.updatedAt,
+                projectId = session.projectId
             )
             writeIndex(index)
         }

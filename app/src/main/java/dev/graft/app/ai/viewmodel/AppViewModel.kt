@@ -361,6 +361,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun dismissProjectPicker() = _state.update { it.copy(showProjectPicker = false) }
 
     fun selectProject(project: Project, persist: Boolean = true) {
+        // Each repository keeps its own chats: save the open chat under the old project first,
+        // then show this project's latest chat (or an empty one) instead of the previous repository's.
+        val switching = _state.value.activeProject?.id != project.id
+        if (switching) persistCurrentSessionIfNeeded()
         workspaceEngine = engineFor(project.source)
         _state.update {
             it.copy(
@@ -370,6 +374,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         refreshWorkspace()
+        if (switching) showChatFor(project.id)
         if (persist) {
             viewModelScope.launch {
                 settingsStore.saveLastActiveProject(project.id)
@@ -707,6 +712,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         while (apiMessages.size > apiIdx + 1) apiMessages.removeAt(apiMessages.lastIndex)
         _state.update { it.copy(messages = it.messages.take(uiIdx + 1), error = null) }
         agentJob = viewModelScope.launch { runChat(engine, providerProfile) }
+    }
+
+    private fun showChatFor(projectId: String) {
+        viewModelScope.launch {
+            val last = historyStore.listSessions().filter { it.projectId == projectId }.maxByOrNull { it.updatedAt }
+            if (last != null) loadSession(last.id) else newChat()
+        }
     }
 
     fun newChat() {
