@@ -154,7 +154,7 @@ fun RepoListScreen(
                         Box {
                             GlassIconButton(onClick = { showSortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, "Sort") }
                             GlassMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
-                                DropdownMenuItem(text = { Text("Most recent") },
+                                DropdownMenuItem(text = { Text("Latest changed") },
                                     onClick = { showSortMenu = false; vm.setSortMode(RepoSortMode.RECENT) })
                                 DropdownMenuItem(text = { Text("Name (A–Z)") },
                                     onClick = { showSortMenu = false; vm.setSortMode(RepoSortMode.NAME) })

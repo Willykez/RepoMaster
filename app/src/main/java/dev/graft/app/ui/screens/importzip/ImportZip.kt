@@ -211,6 +211,35 @@ private fun diffFor(zip: File, item: ZipItem, repoDir: File): List<String> = Zip
     if (lines.isEmpty()) listOf("No differences") else lines.take(120) + if (lines.size > 120) listOf("… ${lines.size - 120} more lines") else emptyList()
 }
 
+private class ZipMeta(val root: String?, val children: Set<String>)
+
+/** The single top folder all files sit in (if any), and the names directly inside it. */
+private fun zipMeta(zip: File): ZipMeta = ZipFile(zip).use { z ->
+    val names = z.entries().asSequence().filter { !it.isDirectory && !ignored(it.name) }.map { it.name }.take(20_000).toList()
+    val root = names.map { it.substringBefore('/', "") }.toSet().singleOrNull()?.takeIf { it.isNotEmpty() && names.all { n -> n.contains('/') } }
+    ZipMeta(root, if (root == null) emptySet() else names.map { it.removePrefix("$root/").substringBefore('/') }.toSet())
+}
+
+private fun cleanName(s: String) = s.lowercase().removeSuffix(".zip").replace(Regex("\\s*\\(\\d+\\)$"), "").replace(Regex("[-_](main|master|release|latest|source)$"), "")
+
+/** Repositories named like the ZIP file or its top folder. Only a single clear match is picked for you. */
+private fun matchingRepos(repos: List<dev.graft.app.data.db.entity.RepoEntity>, zipName: String, root: String?) =
+    listOfNotNull(cleanName(zipName), root?.let { cleanName(it) }).filter { it.length >= 3 }.let { keys -> repos.filter { r -> r.name.lowercase() in keys } }
+
+/**
+ * Should the top folder be removed? Yes when it is just a wrapper: named like the repository or the
+ * ZIP, a GitHub "-main" download, or the repository already has what is inside it but not the folder.
+ * When unsure, keep the folder: one extra folder is easy to spot, files scattered into the root are not.
+ */
+private fun shouldStrip(meta: ZipMeta, repoDir: File, repoName: String, zipName: String): Boolean {
+    val root = meta.root ?: return false
+    val low = root.lowercase()
+    if (cleanName(root) == repoName.lowercase() || cleanName(root) == cleanName(zipName) || low.endsWith("-main") || low.endsWith("-master")) return true
+    val existing = repoDir.list()?.toSet().orEmpty()
+    val overlap = meta.children.count { it in existing }
+    return overlap > 0 && root !in existing
+}
+
 @Composable
 fun ImportZipHost() {
     val uri = IncomingFile.uri ?: return
@@ -238,13 +267,25 @@ private fun ImportZipSheet(uri: Uri, onClose: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var done by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<ExtractResult?>(null) }
-    val repo = repos.firstOrNull { it.id == repoId } ?: repos.firstOrNull()
+    // Never falls back to "the first repository": a wrong guess would write into the wrong project.
+    val repo = repos.firstOrNull { it.id == repoId }
+    var meta by remember { mutableStateOf<ZipMeta?>(null) }
+    var matchNote by remember { mutableStateOf<String?>(null) }
     val zipName = uri.lastPathSegment?.substringAfterLast('/') ?: "ZIP"
 
     LaunchedEffect(uri) {
-        runCatching { withContext(Dispatchers.IO) { copyToCache(context, uri).let { it to findRisky(it) } } }
-            .onSuccess { zip = it.first; risky = it.second }
+        runCatching { withContext(Dispatchers.IO) { copyToCache(context, uri).let { Triple(it, findRisky(it), zipMeta(it)) } } }
+            .onSuccess { zip = it.first; risky = it.second; meta = it.third }
             .onFailure { problem = it.message ?: "Couldn't read this ZIP" }
+    }
+    LaunchedEffect(meta, repos) {
+        val m = meta ?: return@LaunchedEffect
+        if (repoId == -1L) matchingRepos(repos, zipName, m.root).singleOrNull()?.let { repoId = it.id; matchNote = "Chosen because its name matches this ZIP. Change it if that's wrong." }
+    }
+    LaunchedEffect(repo?.id, meta) {
+        val m = meta ?: return@LaunchedEffect
+        val r = repo ?: return@LaunchedEffect
+        if (m.root != null) strip = withContext(Dispatchers.IO) { shouldStrip(m, File(r.fullSavePath), r.name, zipName) }
     }
     LaunchedEffect(zip, repo?.id, strip, sub, skipJunk) {
         val z = zip ?: return@LaunchedEffect
@@ -285,6 +326,13 @@ private fun ImportZipSheet(uri: Uri, onClose: () -> Unit) {
                 }
                 problem != null -> Text(problem!!, color = MaterialTheme.colorScheme.error)
                 repos.isEmpty() -> Text("Add a repository first, then import the ZIP.")
+                repo == null -> {
+                    Text("Which repository should these files go into?", style = MaterialTheme.typography.titleMedium)
+                    Text("Nothing is written until you choose one and tap Extract.", style = MaterialTheme.typography.bodySmall)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(repos, key = { it.id }) { r -> FilterChip(selected = false, onClick = { repoId = r.id }, label = { Text(r.name) }) }
+                    }
+                }
                 p == null -> ModernLinearProgress(Modifier.fillMaxWidth())
                 else -> {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -292,9 +340,14 @@ private fun ImportZipSheet(uri: Uri, onClose: () -> Unit) {
                             FilterChip(selected = r.id == repo?.id, onClick = { repoId = r.id }, label = { Text(r.name) })
                         }
                     }
+                    Text(
+                        "Writes into: ${repo.name}" + (sub.trim().trim('/').takeIf { it.isNotEmpty() }?.let { " / $it" } ?: ""),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    matchNote?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     GlassTextField(sub, { sub = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Folder inside the repository (optional)") })
                     if (p.root != null) Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Remove the top folder \"${p.root}/\"", Modifier.weight(1f))
+                        Text("Remove the top folder \"${p.root}/\" (detected automatically)", Modifier.weight(1f))
                         Switch(checked = strip, onCheckedChange = { strip = it })
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {

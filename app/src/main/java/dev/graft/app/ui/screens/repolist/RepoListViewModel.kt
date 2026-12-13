@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.repolist
 
+import kotlinx.coroutines.withContext
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,6 +41,8 @@ data class RepoListUiState(
     val changeCounts: Map<Long, Int> = emptyMap(),
     /** Repos the user pinned: they sort to the top in every sort mode. */
     val pinnedIds: Set<Long> = emptySet(),
+    /** When each repo last changed: its newest commit or its newest uncommitted edit. */
+    val lastChanged: Map<Long, Long> = emptyMap(),
 ) {
     /** Repos filtered by [searchQuery] (name or clone URL, case-insensitive) and sorted by
      * [sortMode]. Computed here rather than stored separately so there's exactly one source
@@ -54,7 +57,7 @@ data class RepoListUiState(
             }
         }
         val sorted = when (sortMode) {
-            RepoSortMode.RECENT -> filtered.sortedByDescending { it.addedAt }
+            RepoSortMode.RECENT -> filtered.sortedByDescending { lastChanged[it.id] ?: it.addedAt }
             RepoSortMode.NAME -> filtered.sortedBy { it.name.lowercase() }
             RepoSortMode.HAS_CHANGES -> filtered.sortedByDescending { changeCounts[it.id] ?: -1 }
         }
@@ -72,6 +75,7 @@ class RepoListViewModel(app: Application) : AndroidViewModel(app) {
     private val searchQuery = MutableStateFlow("")
     private val sortMode = MutableStateFlow(RepoSortMode.RECENT)
     private val changeCounts = MutableStateFlow<Map<Long, Int>>(emptyMap())
+    private val lastChanged = MutableStateFlow<Map<Long, Long>>(emptyMap())
     private val isRefreshing = MutableStateFlow(false)
 
     private val filters = combine(searchQuery, sortMode, changeCounts) { q, s, c -> Triple(q, s, c) }
@@ -83,8 +87,8 @@ class RepoListViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     val uiState: StateFlow<RepoListUiState> = combine(
-        baseState, credentialRepository.allCredentials, PinnedRepos.ids,
-    ) { state, credentials, pinned -> state.copy(credentials = credentials, pinnedIds = pinned) }
+        baseState, credentialRepository.allCredentials, PinnedRepos.ids, lastChanged,
+    ) { state, credentials, pinned, changed -> state.copy(credentials = credentials, pinnedIds = pinned, lastChanged = changed) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RepoListUiState())
 
     init {
@@ -103,10 +107,19 @@ class RepoListViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             repoRepository.allRepos.collect { repos ->
                 repos.forEach { repo ->
-                    if (!changeCounts.value.containsKey(repo.id)) loadChangeCount(repo)
+                    if (!changeCounts.value.containsKey(repo.id) || !lastChanged.value.containsKey(repo.id)) loadChangeCount(repo)
                 }
             }
         }
+    }
+
+    /** The newer of the last commit and the last edit of any file that has uncommitted changes. */
+    private fun latestChange(git: org.eclipse.jgit.api.Git, dirty: List<String>): Long {
+        val head = runCatching {
+            git.repository.resolve("HEAD")?.let { id -> org.eclipse.jgit.revwalk.RevWalk(git.repository).use { it.parseCommit(id).commitTime * 1000L } }
+        }.getOrNull() ?: 0L
+        val tree = git.repository.workTree
+        return maxOf(head, dirty.maxOfOrNull { java.io.File(tree, it).lastModified() } ?: 0L)
     }
 
     fun setSearchQuery(q: String) { searchQuery.value = q }
@@ -139,6 +152,8 @@ class RepoListViewModel(app: Application) : AndroidViewModel(app) {
                                 val count = statusResult.data.map { it.path }.distinct().size
                                 changeCounts.value = changeCounts.value + (repo.id to count)
                                 RepoStatusStore.setChangeCount(repo.id, count)
+                                val dirty = statusResult.data.map { it.path }.distinct()
+                                lastChanged.value = lastChanged.value + (repo.id to withContext(kotlinx.coroutines.Dispatchers.IO) { latestChange(git, dirty) })
                             }
                         } finally {
                             git.close()
