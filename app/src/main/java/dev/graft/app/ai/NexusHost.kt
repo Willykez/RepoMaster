@@ -1,5 +1,6 @@
 package dev.graft.app.ai
 
+import androidx.compose.material.icons.filled.Close
 import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -122,12 +123,8 @@ fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
 
     // Keep the drawer and the ViewModel's notion of "sidebar open" in sync in both directions —
     // a swipe-to-close or scrim tap changes drawerState directly without going through us.
-    LaunchedEffect(state.showHistorySidebar) {
-        if (state.showHistorySidebar) drawerState.open() else drawerState.close()
-    }
-    LaunchedEffect(drawerState.currentValue) {
-        if (drawerState.currentValue == DrawerValue.Closed && state.showHistorySidebar) viewModel.dismissHistorySidebar()
-    }
+    // History lives in the History tab only; there is no side drawer any more.
+    LaunchedEffect(state.showHistorySidebar) { if (state.showHistorySidebar) viewModel.dismissHistorySidebar() }
 
     // Back priority, most-specific first: close the drawer, then leave a non-Chat tab, then
     // require a confirming second press to actually exit from Chat.
@@ -178,21 +175,7 @@ fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
     val providerStatusLabel = activeProfile?.let { "${it.name} · ${it.model}" } ?: "No provider configured"
     val isProviderReady = activeProfile != null && (activeProfile.apiKey.isNotBlank() || SettingsStore.isKeylessLocal(activeProfile.baseUrl))
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        drawerContent = {
-            HistorySidebarContent(
-                sessions = state.sessionSummaries.filter { it.projectId == state.activeProject?.id || (it.projectId == null && it.projectLabel == state.activeProject?.name) },
-                providerStatusLabel = providerStatusLabel,
-                isProviderReady = isProviderReady,
-                onNewChat = { viewModel.newChat(); viewModel.selectTab(AppTab.CHAT); scope.launch { drawerState.close() } },
-                onOpenSession = { id -> viewModel.loadSession(id); scope.launch { drawerState.close() } },
-                onDeleteSession = viewModel::deleteSession,
-                onOpenSettings = { viewModel.selectTab(AppTab.SETTINGS); scope.launch { drawerState.close() } },
-                activeSessionId = state.sessionId
-            )
-        }
-    ) {
+    run {
         Scaffold(
             modifier = Modifier.imePadding(), // keeps the chat input bar (and message list) above the keyboard
             snackbarHost = {
@@ -234,8 +217,8 @@ fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
                         }
                     },
                     navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Default.Menu, contentDescription = "Chat history")
+                        IconButton(onClick = onExit) {
+                            Icon(Icons.Default.Close, contentDescription = "Back to repository")
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
