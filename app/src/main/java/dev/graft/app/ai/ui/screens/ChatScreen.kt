@@ -296,7 +296,7 @@ fun ChatScreen(
             title = { Text("Edit & resend") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    androidx.compose.material3.GlassTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth())
+                    dev.graft.app.ui.components.GlassTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth())
                     Text(
                         "Everything after this message is removed from the chat. Files already written stay as they are.",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
