@@ -2,6 +2,7 @@ package dev.graft.app.git
 
 import dev.graft.app.data.repository.DecryptedCredential
 import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider
 
 /**
  * Interprets a typed git command (e.g. `git status`, `add .`, `commit -m "fix bug"`) and runs
@@ -282,6 +283,7 @@ object GitConsoleInterpreter {
      * `push --delete origin v1.2.0` removes one from the remote.
      */
     private suspend fun cmdPush(git: Git, args: List<String>, credential: DecryptedCredential?): String {
+        if (credential == null) return "ERROR[AUTH_MISSING]: pushing requires a saved GitHub/Git credential for this repository. Select or attach your Classic PAT credential in repository settings."
         val context = GitEngine.getPushContext(git).getOrNull() ?: return "error: couldn't read this repo's branches and tags"
         val plan = planPush(args, context)
         plan.error?.let { return "error: $it" }
@@ -289,10 +291,39 @@ object GitConsoleInterpreter {
         return when (val r = GitEngine.push(
             git, remote = plan.remote, force = plan.force, credential = credential, refSpecs = plan.refSpecs,
         )) {
-            is GitResult.Success ->
+            is GitResult.Success -> {
                 if (plan.refSpecs.isEmpty()) r.data
-                else "Pushed to ${plan.remote}:\n" + plan.refSpecs.joinToString("\n") { "  • ${describeRefSpec(it)}" }
+                else {
+                    val tagRefs = plan.refSpecs.flatMap { spec ->
+                        if (spec == "refs/tags/*:refs/tags/*") context.tags.map { "refs/tags/$it" to true }
+                        else {
+                            val dst = spec.substringAfter(':', spec)
+                            listOfNotNull(dst.takeIf { it.startsWith("refs/tags/") }?.let { it to !spec.startsWith(":") })
+                        }
+                    }
+                    val verification = if (tagRefs.isEmpty()) "" else verifyRemoteTags(git, plan.remote, credential, tagRefs)
+                    "Pushed to ${plan.remote}:\n" + plan.refSpecs.joinToString("\n") { "  • ${describeRefSpec(it)}" } + verification
+                }
+            }
             is GitResult.Error -> "error: " + withTagHints(plan, r.message)
+        }
+    }
+
+    /** Confirm tag refs actually exist on the remote after JGit reports a successful push. */
+    private fun verifyRemoteTags(git: Git, remote: String, credential: DecryptedCredential, refs: List<Pair<String, Boolean>>): String {
+        return try {
+            val url = git.repository.config.getString("remote", remote, "url")
+                ?: return "\nRemote tag verification unavailable: remote URL is missing."
+            val command = Git.lsRemoteRepository().setRemote(url).setTags(true)
+                .setCredentialsProvider(UsernamePasswordCredentialsProvider(credential.username, credential.token))
+            val remoteRefs = command.call().map { it.name }.toSet()
+            val mismatches = refs.filter { (ref, shouldExist) -> (ref in remoteRefs) != shouldExist }
+            if (mismatches.isEmpty()) "\nVerified remote tag state: " + refs.joinToString { (ref, present) ->
+                "${ref.removePrefix("refs/tags/")} ${if (present) "present" else "deleted"}"
+            }
+            else "\nWARNING: push returned success, but remote tag state differs for: " + mismatches.joinToString { it.first.removePrefix("refs/tags/") }
+        } catch (e: Exception) {
+            "\nWARNING: push returned success, but remote tag verification failed: ${GitErrors.friendly(e)}"
         }
     }
 
@@ -419,7 +450,10 @@ object GitConsoleInterpreter {
         if (names.isEmpty()) return "usage: git tag -d <name>..."
         return names.map { name ->
             when (val r = GitEngine.deleteTag(git, name)) {
-                is GitResult.Success -> "Deleted tag $name"
+                is GitResult.Success -> {
+                    val remains = GitEngine.listTagsDetailed(git).getOrNull().orEmpty().any { it.name == name }
+                    if (remains) "ERROR[VERIFY_FAILED]: delete reported success but local tag $name still exists" else "Deleted and verified local tag $name"
+                }
                 is GitResult.Error -> "error: ${r.message}"
             }
         }.joinToString("\n")
@@ -442,14 +476,20 @@ object GitConsoleInterpreter {
         }
         if (t.isAnnotated) {
             return when (val r = GitEngine.createAnnotatedTag(git, name, t.message, t.target, authorName, authorEmail, t.force)) {
-                is GitResult.Success ->
-                    "Created annotated tag $name\nTagger: ${r.data.name} <${r.data.emailAddress}>\n\nNext: push origin $name"
+                is GitResult.Success -> {
+                    val exists = GitEngine.listTagsDetailed(git).getOrNull().orEmpty().any { it.name == name }
+                    if (!exists) "ERROR[VERIFY_FAILED]: tag creation returned success but $name was not found locally"
+                    else "Created and verified annotated tag $name\nTagger: ${r.data.name} <${r.data.emailAddress}>\n\nNext: push origin $name"
+                }
                 is GitResult.Error -> "error: ${tagCreateHint(r.message)}"
             }
         }
         return when (val r = GitEngine.createTag(git, name, "", t.target, t.force)) {
-            is GitResult.Success ->
-                "Created lightweight tag $name\n(Add -m \"notes\" to make it an annotated release tag.)\n\nNext: push origin $name"
+            is GitResult.Success -> {
+                val exists = GitEngine.listTagsDetailed(git).getOrNull().orEmpty().any { it.name == name }
+                if (!exists) "ERROR[VERIFY_FAILED]: tag creation returned success but $name was not found locally"
+                else "Created and verified lightweight tag $name\n(Add -m \"notes\" to make it an annotated release tag.)\n\nNext: push origin $name"
+            }
             is GitResult.Error -> "error: ${tagCreateHint(r.message)}"
         }
     }

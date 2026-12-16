@@ -108,8 +108,8 @@ object ToolRegistry {
             put("required", buildJsonArray { add(JsonPrimitive("summary")); add(JsonPrimitive("steps")) })
         })
 
-    val gitCommandTool = tool("git_command", "Run a git command in this repository (status, log, diff, add, commit, pull, push, tag, branch). Anything that changes the repository or the remote needs approved=true, set only after the user agreed through ask_user. Force-push and hard reset are never allowed.",
-        obj(listOf("command"), "command" to "The git command, for example: status, or: commit -m \"message\"", "approved" to "true only after the user approved"))
+    val gitCommandTool = tool("git_command", "Run a git command in this repository (status, log, diff, add, commit, pull, push, tag, branch). Repository-changing operations require explicit in-app approval. The application owns the approval gate. Force-push and hard reset are never allowed.",
+        obj(listOf("command"), "command" to "The git command, for example: status, or: commit -m \"message\"", "approved" to "Internal approval marker; the application injects this only after explicit user approval"))
     val buildErrorsTool = tool("build_errors", "Get the error lines of the latest failed GitHub Actions build of this repository, to find what to fix.", obj(emptyList()))
 
     /** The tools offered in Chat this turn, after capability toggles and the agent mode. */
@@ -127,8 +127,8 @@ object ToolRegistry {
         add(askUserTool) // asking changes nothing on disk
         add(gitCommandTool); add(buildErrorsTool)
         dev.graft.app.ai.GitHubTools.specs.forEach { sp ->
-            val props = sp.params.map { it.first to it.second } + if (sp.mutating) listOf("approved" to "true only after the user approved") else emptyList()
-            add(tool(sp.name, sp.description + if (sp.mutating) " Needs approved=true, set only after the user agreed through ask_user." else "",
+            val props = sp.params.map { it.first to it.second } + if (sp.mutating) listOf("approved" to "Internal approval marker; the application injects this only after explicit user approval") else emptyList()
+            add(tool(sp.name, sp.description + if (sp.mutating) " The application will request and enforce explicit approval before execution." else "",
                 obj(sp.params.filter { it.third }.map { it.first }, *props.toTypedArray())))
         }
     }
@@ -168,6 +168,10 @@ object ToolRegistry {
             - Keep each file you write reasonably sized; split big programs across files so no single tool call is enormous.
             - Never end a turn by announcing work you haven't done ("Now I'll update the files:" and then stopping). If you say you
               will change something, call the tool in that same turn.
+            - For mutating Git commands and GitHub API tools, call the requested tool directly with the complete intended arguments.
+              The application itself displays an operation-specific approval card and injects its internal approval marker only after
+              the user approves. Do not call ask_user merely to authorize these operations and never fabricate an approval marker.
+              If the app reports a failure, inspect the exact error and do not repeat the identical tool call.
             - If the request is genuinely ambiguous or has a significant design decision, give a short plan and call ask_user with 2-4
               concrete options. Don't ask about things you can decide yourself, and ask only one question at a time.$modeRules
             Available tools: $names.$snap

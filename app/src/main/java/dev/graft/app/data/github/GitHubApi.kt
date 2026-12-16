@@ -484,7 +484,7 @@ object GitHubApi {
                     } catch (e: Exception) {
                         "GitHub returned HTTP $code"
                     }
-                    GitHubResult.Error(msg)
+                    GitHubResult.Error("GitHub HTTP $code: $msg")
                 } else {
                     GitHubResult.Success(body)
                 }

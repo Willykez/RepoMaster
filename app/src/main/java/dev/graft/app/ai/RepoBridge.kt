@@ -23,31 +23,58 @@ object RepoBridge {
         }
     }
 
+    /** True when this parsed Git command can change local refs/index/worktree or remote state. */
+    fun requiresApproval(command: String): Boolean {
+        val c = command.trim().removePrefix("git ").trim()
+        if (c.isBlank()) return false
+        return !readOnly(c)
+    }
+
     suspend fun runGit(command: String, approved: Boolean): String {
         val c = command.trim().removePrefix("git ").trim()
         if (c.isEmpty()) return "Error: empty command"
         val words = c.split(Regex("\\s+"))
         if (words.any { it == "--force" || it == "-f" || it.startsWith("--force-with-lease") } || words.first() == "reset" && "--hard" in words)
             return "Error: force and hard-reset operations are not allowed from the AI. Ask the user to run them."
-        if (!readOnly(c) && !approved)
-            return "Error: \"${words.first()}\" changes the repository or the remote. Ask the user with ask_user, and only after they agree call git_command again with approved=true."
+        if (requiresApproval(c) && !approved)
+            return "ERROR[APPROVAL_REQUIRED]: \"${words.first()}\" changes the repository or remote. The app must obtain explicit approval before execution."
         return git?.invoke(c) ?: "Error: no repository is open"
     }
 
     suspend fun errorsOfLatestFailedBuild(cloneUrl: String, token: String?): String {
         val full = Regex("github\\.com[/:]([^/]+/[^/]+?)(\\.git)?$").find(cloneUrl.trim())?.groupValues?.get(1)
             ?: return "Error: this repository is not on GitHub"
-        if (token == null) return "Error: no credential is set for this repository"
-        val runs = (GitHubApi.listWorkflowRuns(full, token, 10) as? GitHubResult.Success)?.data ?: return "Error: couldn't list builds"
+        if (token.isNullOrBlank()) return "ERROR[AUTH_MISSING]: no credential is set for this repository"
+        val runs = when (val result = GitHubApi.listWorkflowRuns(full, token, 10)) {
+            is GitHubResult.Success -> result.data
+            is GitHubResult.Error -> return githubError(result.message)
+        }
         val failed = runs.firstOrNull { it.conclusion == "failure" } ?: return "No failed build among the last 10 runs."
-        val jobs = (GitHubApi.listJobsForRun(full, failed.id, token) as? GitHubResult.Success)?.data.orEmpty().filter { it.conclusion == "failure" }
+        val jobs = when (val result = GitHubApi.listJobsForRun(full, failed.id, token)) {
+            is GitHubResult.Success -> result.data.filter { it.conclusion == "failure" }
+            is GitHubResult.Error -> return githubError(result.message)
+        }
         val out = StringBuilder("Latest failed build: ${failed.displayTitle} (${failed.headBranch} @ ${failed.headSha.take(7)})\n")
         for (j in jobs.take(2)) {
-            val log = (GitHubApi.getJobLogs(full, j.id, token) as? GitHubResult.Success)?.data ?: continue
+            val log = when (val result = GitHubApi.getJobLogs(full, j.id, token)) {
+                is GitHubResult.Success -> result.data
+                is GitHubResult.Error -> return githubError(result.message)
+            }
             val step = j.steps.firstOrNull { it.conclusion == "failure" }?.name
             out.append("\nJob ${j.name}" + (step?.let { ", failed step: $it" } ?: "") + ":\n")
             out.append(LogAnalysis.errors(LogAnalysis.lines(log)).take(40).joinToString("\n"))
         }
         return out.toString()
+    }
+
+    private fun githubError(message: String): String {
+        val lower = message.lowercase()
+        return when {
+            "rate limit" in lower -> "ERROR[RATE_LIMIT]: $message"
+            "401" in lower || "bad credentials" in lower -> "ERROR[AUTH_INVALID]: $message. Update the saved Classic PAT if it has been revoked or expired."
+            "403" in lower || "forbidden" in lower || "resource not accessible" in lower ->
+                "ERROR[PERMISSION_DENIED]: $message. For a Classic PAT, verify the repo scope and any required workflow scope; check organization SSO authorization."
+            else -> "ERROR[GITHUB_API]: $message"
+        }
     }
 }

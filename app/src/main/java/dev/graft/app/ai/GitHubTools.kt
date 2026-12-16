@@ -7,8 +7,8 @@ import org.json.JSONObject
 
 /**
  * The GitHub side of the agent: pull requests, builds and releases, through the GitHub API with the
- * saved credential. The model never sees the token. Anything that changes GitHub needs approved=true,
- * which the model may only set after the user agreed through ask_user.
+ * saved credential. The model never sees the token. The application injects approved=true only
+ * after the user approves the exact operation and arguments.
  */
 object GitHubTools {
     class Ctx(val full: String, val token: String) { var defaultBranch: String? = null }
@@ -35,12 +35,28 @@ object GitHubTools {
             Triple("target", "Branch or commit for a new tag", false), Triple("draft", "true to save as a draft", false), Triple("prerelease", "true for a pre-release", false)), true),
     )
     val names = specs.map { it.name }.toSet()
+    fun requiresApproval(name: String): Boolean = specs.any { it.name == name && it.mutating }
     private val mutating = specs.filter { it.mutating }.map { it.name }.toSet()
 
     private suspend fun call(c: Ctx, method: String, path: String, body: JSONObject? = null): Pair<Boolean, String> =
         when (val r = GitHubApi.http("https://api.github.com/repos/${c.full}$path", method, c.token, body?.toString())) {
             is GitHubResult.Success -> true to r.data
-            is GitHubResult.Error -> false to "GitHub said: ${r.message}"
+            is GitHubResult.Error -> {
+                val lower = r.message.lowercase()
+                val category = when {
+                    "rate limit" in lower || "api rate limit" in lower -> "RATE_LIMIT"
+                    "bad credentials" in lower || "authentication" in lower || "401" in lower -> "AUTH_INVALID"
+                    "resource not accessible" in lower || "forbidden" in lower || "403" in lower -> "PERMISSION_DENIED"
+                    else -> "GITHUB_API"
+                }
+                val guidance = when (category) {
+                    "AUTH_INVALID" -> " The saved Classic PAT may be revoked, expired, or copied incorrectly; update the repository credential."
+                    "PERMISSION_DENIED" -> " For a Classic PAT, verify the repo scope; Actions workflow dispatch may additionally require the workflow scope. Organization SSO authorization may also be required."
+                    "RATE_LIMIT" -> " Wait for the GitHub API rate-limit window to reset before retrying."
+                    else -> ""
+                }
+                false to "ERROR[$category]: ${r.message}$guidance"
+            }
         }
 
     private suspend fun defaultBranch(c: Ctx): String =
@@ -51,9 +67,10 @@ object GitHubTools {
         runCatching { JSONArray(data).let { a -> (0 until a.length()).joinToString("\n") { each(a.getJSONObject(it)) } } }.getOrElse { "Couldn't read GitHub's answer" }.ifBlank { "(none)" }
 
     suspend fun run(name: String, a: JSONObject): String {
-        val c = ctx ?: return "Error: this repository isn't on GitHub, or no credential is set for it"
+        val c = ctx ?: return "ERROR[AUTH_MISSING]: this repository is not connected to GitHub or has no saved credential"
+        if (c.token.isBlank()) return "ERROR[AUTH_MISSING]: the selected repository credential is empty"
         if (name in mutating && !a.optString("approved").equals("true", true))
-            return "Error: \"$name\" changes things on GitHub. Ask the user with ask_user, and only after they agree call it again with approved=true."
+            return "ERROR[APPROVAL_REQUIRED]: $name changes GitHub state; the app must obtain explicit approval before execution."
         return try {
             when (name) {
                 "list_pull_requests" -> call(c, "GET", "/pulls?state=${a.optString("state", "open")}&per_page=20").let { (ok, d) ->
@@ -92,10 +109,24 @@ object GitHubTools {
                 "generate_release_notes" -> call(c, "POST", "/releases/generate-notes", JSONObject().put("tag_name", a.getString("tag")).apply {
                     a.optString("previous_tag").takeIf { it.isNotBlank() }?.let { put("previous_tag_name", it) }
                 }).let { (ok, d) -> if (ok) JSONObject(d).let { "# ${it.optString("name")}\n\n${it.optString("body")}" } else d }
-                "create_release" -> call(c, "POST", "/releases", JSONObject().put("tag_name", a.getString("tag")).put("name", a.optString("name").ifBlank { a.getString("tag") })
-                    .put("body", a.optString("body")).put("draft", a.optString("draft").equals("true", true)).put("prerelease", a.optString("prerelease").equals("true", true))
-                    .apply { a.optString("target").takeIf { it.isNotBlank() }?.let { put("target_commitish", it) } }).let { (ok, d) ->
-                    if (ok) "Created release: " + JSONObject(d).getString("html_url") else d
+                "create_release" -> {
+                    val tag = a.getString("tag")
+                    val (created, body) = call(c, "POST", "/releases", JSONObject().put("tag_name", tag).put("name", a.optString("name").ifBlank { tag })
+                        .put("body", a.optString("body")).put("draft", a.optString("draft").equals("true", true)).put("prerelease", a.optString("prerelease").equals("true", true))
+                        .apply { a.optString("target").takeIf { it.isNotBlank() }?.let { put("target_commitish", it) } })
+                    if (!created) body else {
+                        val release = JSONObject(body)
+                        val (releaseVerified, releaseBody) = call(c, "GET", "/releases/tags/${java.net.URLEncoder.encode(tag, "UTF-8")}")
+                        val (tagVerified, tagBody) = call(c, "GET", "/git/ref/tags/${java.net.URLEncoder.encode(tag, "UTF-8")}")
+                        if (!releaseVerified) "ERROR[VERIFY_RELEASE_FAILED]: release creation returned success, but lookup failed: $releaseBody"
+                        else if (!tagVerified) "ERROR[VERIFY_TAG_FAILED]: release exists, but GitHub tag ref verification failed: $tagBody"
+                        else {
+                            val verifiedRelease = JSONObject(releaseBody)
+                            val verifiedTag = JSONObject(tagBody)
+                            "Created and verified GitHub release: ${verifiedRelease.optString("html_url", release.optString("html_url"))}\n" +
+                                "Release ID: ${verifiedRelease.optLong("id")}\nTag: ${verifiedRelease.optString("tag_name")} (ref ${verifiedTag.optJSONObject("object")?.optString("sha") ?: "verified"})"
+                        }
+                    }
                 }
                 else -> "Unknown tool"
             }

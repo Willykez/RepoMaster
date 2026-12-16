@@ -101,6 +101,7 @@ class AgentRunner(
         var client = AiClient(profile.toConfig())
         val generation = ++ch.generation
         val runIds = LinkedHashSet<String>()
+        val failedToolFingerprints = mutableSetOf<String>()
         val startedAt = System.currentTimeMillis()
         var stopped = false
         var failed = false
@@ -325,6 +326,13 @@ class AgentRunner(
                     val name = call.function.name
                     val args = call.function.arguments
                     val interactive = name == ToolRegistry.ASK_USER || name == ToolRegistry.PROPOSE_PLAN
+                    val parsedArgs = runCatching { JSONObject(args.ifBlank { "{}" }) }.getOrDefault(JSONObject())
+                    val gitMutation = name == "git_command" && dev.graft.app.ai.RepoBridge.requiresApproval(parsedArgs.optString("command"))
+                    val githubMutation = dev.graft.app.ai.GitHubTools.requiresApproval(name)
+                    val fileMutation = name in ToolRegistry.MUTATING
+                    val changesState = gitMutation || githubMutation || fileMutation
+                    val requiresConfirmation = gitMutation || githubMutation || name == ToolRegistry.DELETE_FILE || name == ToolRegistry.MOVE_FILE
+                    val fingerprint = "$name:${parsedArgs.toString()}"
                     var before: String? = null
                     var after: String? = null
                     var newPath: String? = null
@@ -335,14 +343,46 @@ class AgentRunner(
                         !Heuristics.argumentsComplete(args) ->
                             "Error: the arguments for $name were cut off" + (if (finishReason == "length") " by the output limit" else "") +
                                 ", so nothing was done. Make the call smaller: split the file into several files, or use patch_file for edits."
-                        name in ToolRegistry.MUTATING && ch.mode() == AgentMode.PLAN && !ch.planApproved ->
-                            "Error: this chat is in plan mode and no plan has been approved yet. Call propose_plan first and wait for \"approved\"."
+                        changesState && ch.mode() == AgentMode.ASK ->
+                            "ERROR[READ_ONLY_MODE]: this chat is in read-only mode; switch to Auto mode to make changes."
+                        changesState && ch.mode() == AgentMode.PLAN && !ch.planApproved ->
+                            "ERROR[PLAN_APPROVAL_REQUIRED]: this chat is in plan mode and no plan has been approved yet. Call propose_plan first and wait for approval."
                         interactive -> {
                             ch.status("Waiting for your answer…")
                             val answer = awaitAnswer()
                             if (name == ToolRegistry.PROPOSE_PLAN && answer.trim().equals("approved", ignoreCase = true)) ch.planApproved = true
                             ch.status("Running…")
                             "The user answered: $answer"
+                        }
+                        !interactive && failedToolFingerprints.contains(fingerprint) ->
+                            "ERROR[REPEATED_FAILURE]: this exact operation already failed in this run. I stopped the duplicate call; inspect the previous error and change the operation or resolve its cause before retrying."
+                        requiresConfirmation -> {
+                            // The application, not the model, owns this confirmation gate. The approval is
+                            // bound to this exact tool name + argument payload and is injected only once.
+                            ch.update(assistant.id) { msg -> msg.copy(toolChips = msg.toolChips.map { chip ->
+                                if (chip.callKey == key) chip.copy(toolName = ToolRegistry.ASK_USER,
+                                    content = "Allow this operation?\n\n$name\n${parsedArgs.toString().take(1800)}",
+                                    options = listOf("Approve & apply", "Cancel"), status = ToolStatus.RUNNING,
+                                    isStreaming = false) else chip
+                            }) }
+                            ch.status("Waiting for approval…")
+                            val answer = awaitAnswer().trim()
+                            ch.update(assistant.id) { msg -> msg.copy(toolChips = msg.toolChips.map { chip ->
+                                if (chip.callKey == key) chip.copy(toolName = name, content = null, options = emptyList(), isStreaming = false) else chip
+                            }) }
+                            ch.status("Running…")
+                            if (!(answer.equals("approved", true) || answer.equals("approve & apply", true) || answer.equals("yes", true))) {
+                                "ERROR[USER_DENIED]: the user declined this operation; nothing was executed."
+                            } else {
+                                parsedArgs.put("approved", true)
+                                val approvedArgs = parsedArgs.toString()
+                                val prepared = prepare(name, approvedArgs)
+                                before = prepared.before
+                                val out = execute(name, approvedArgs, cfg.capabilities, checkpoint, prepared)
+                                after = out.after
+                                newPath = out.path
+                                out.text
+                            }
                         }
                         else -> {
                             val prepared = prepare(name, args)
@@ -354,10 +394,12 @@ class AgentRunner(
                         }
                     }
                     ch.apiMessages().add(ChatMessage(role = "tool", content = result, toolCallId = call.id, name = name))
-                    val failedCall = result.startsWith("Error")
-                    if (!failedCall && name in ToolRegistry.MUTATING) { wrote = true; files++ }
+                    val toolResult = classifyToolResult(result)
+                    val failedCall = !toolResult.success
+                    if (failedCall && !interactive) failedToolFingerprints.add(fingerprint)
+                    if (!failedCall && changesState) { wrote = true; files++ }
                     val detail = when {
-                        failedCall -> result.removePrefix("Error:").trim().take(300)
+                        failedCall -> result.replace(Regex("(?i)^error:?\\s*"), "").trim().take(300)
                         name == ToolRegistry.WRITE_FILE -> LineDiff.stat(before, PartialJson.string(args, "content") ?: after.orEmpty())
                         name == ToolRegistry.PATCH_FILE -> LineDiff.stat(before, after.orEmpty())
                         name == ToolRegistry.ZIP_PROJECT -> result
@@ -428,6 +470,19 @@ class AgentRunner(
     }.getOrDefault(emptyList())
 
     // ------------------------------------------------------------------------------------------ tools
+
+    private data class ToolResult(val success: Boolean, val category: String?, val message: String)
+
+    /** Normalize legacy Git/JGit, HTTP, provider and typed tool errors into one result contract. */
+    private fun classifyToolResult(result: String): ToolResult {
+        val value = result.trimStart()
+        val typed = Regex("(?i)^ERROR\\[([A-Z0-9_]+)]\\s*:").find(value)
+        val failed = typed != null || listOf(
+            "Error:", "error:", "fatal:", "Exception:", "HTTP 4", "HTTP 5",
+            "Unauthorized", "Forbidden", "Couldn't", "Could not", "Failed:"
+        ).any { value.startsWith(it, ignoreCase = true) }
+        return ToolResult(success = !failed, category = typed?.groupValues?.get(1), message = result)
+    }
 
     private class Prepared(val before: String?, val deletedContent: String?, val deletedIsDir: Boolean)
     private class Exec(val text: String, val after: String? = null, val path: String? = null)
