@@ -1,5 +1,6 @@
 package dev.graft.app.ai.ui.components
 
+import dev.graft.app.ui.components.GlassIconButton
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -91,7 +92,7 @@ private fun TreeRow(
             Text(node.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             if (!node.isDirectory) {
                 Box {
-                    IconButton(onClick = { menuOpen = true }) {
+                    GlassIconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = "File actions", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {

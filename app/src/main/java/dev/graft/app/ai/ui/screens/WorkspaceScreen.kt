@@ -1,5 +1,9 @@
 package dev.graft.app.ai.ui.screens
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -165,20 +169,20 @@ private fun ProjectListView(
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = onImportZip) { Icon(Icons.Default.FolderZip, contentDescription = "Open a ZIP as a project") }
-            IconButton(onClick = onAttachFolder) { Icon(Icons.Default.FolderOpen, contentDescription = "Attach a real folder") }
-            Button(onClick = onNewProject) {
+            GlassIconButton(onClick = onImportZip) { Icon(Icons.Default.FolderZip, contentDescription = "Open a ZIP as a project") }
+            GlassIconButton(onClick = onAttachFolder) { Icon(Icons.Default.FolderOpen, contentDescription = "Attach a real folder") }
+            LiquidButton(onClick = onNewProject) {
                 Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
                 Text("  New")
             }
         }
 
-        OutlinedTextField(
+        GlassTextField(
             value = query, onValueChange = { query = it },
             placeholder = { Text("Search by name, type or date (today, nov 2026…)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Default.Search, null) },
             trailingIcon = {
-                if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, "Clear search") }
+                if (query.isNotEmpty()) GlassIconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, "Clear search") }
             },
             singleLine = true, shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
@@ -248,7 +252,7 @@ private fun ProjectListView(
         AlertDialog(
             onDismissRequest = { renameTarget = null },
             title = { Text("Rename project") },
-            text = { OutlinedTextField(value = renameText, onValueChange = { renameText = it }, singleLine = true) },
+            text = { GlassTextField(value = renameText, onValueChange = { renameText = it }, singleLine = true) },
             confirmButton = { TextButton(onClick = { onRenameProject(project, renameText); renameTarget = null }) { Text("Rename") } },
             dismissButton = { TextButton(onClick = { renameTarget = null }) { Text("Cancel") } }
         )
@@ -334,7 +338,7 @@ private fun ProjectCard(
                 }
             }
             Box {
-                IconButton(onClick = { menuOpen = true }) {
+                GlassIconButton(onClick = { menuOpen = true }) {
                     Icon(Icons.Default.MoreVert, "Project actions", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -401,7 +405,7 @@ private fun ProjectFolderView(
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = {
+            GlassIconButton(onClick = {
                 when {
                     selectedFile != null -> onClosePreview()
                     state.browsePath.isNotEmpty() -> onNavigate(state.browsePath.substringBeforeLast('/', ""))
@@ -418,8 +422,8 @@ private fun ProjectFolderView(
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, "Refresh") }
-            IconButton(onClick = onZip) { Icon(Icons.Default.FolderZip, "Zip project") }
+            GlassIconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, "Refresh") }
+            GlassIconButton(onClick = onZip) { Icon(Icons.Default.FolderZip, "Zip project") }
         }
 
         if (selectedFile == null) {
@@ -438,9 +442,9 @@ private fun ProjectFolderView(
                         }
                     }
                 } else {
-                    Button(onClick = { onUseInChat(project) }) { Text("Use in chat") }
+                    LiquidButton(onClick = { onUseInChat(project) }) { Text("Use in chat") }
                 }
-                OutlinedButton(onClick = { onOrganize(project) }) { Text("Organize") }
+                LiquidOutlinedButton(onClick = { onOrganize(project) }) { Text("Organize") }
             }
         }
         HorizontalDivider()
@@ -452,7 +456,7 @@ private fun ProjectFolderView(
                         "Archive ready: ${java.io.File(zipPath).name}", style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
-                    IconButton(onClick = {
+                    GlassIconButton(onClick = {
                         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", java.io.File(zipPath))
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "application/zip"
@@ -486,7 +490,7 @@ private fun ProjectFolderView(
         AlertDialog(
             onDismissRequest = { renameTarget = null },
             title = { Text("Rename") },
-            text = { OutlinedTextField(value = renameText, onValueChange = { renameText = it }, singleLine = true) },
+            text = { GlassTextField(value = renameText, onValueChange = { renameText = it }, singleLine = true) },
             confirmButton = { TextButton(onClick = { onRename(path, renameText); renameTarget = null }) { Text("Rename") } },
             dismissButton = { TextButton(onClick = { renameTarget = null }) { Text("Cancel") } }
         )

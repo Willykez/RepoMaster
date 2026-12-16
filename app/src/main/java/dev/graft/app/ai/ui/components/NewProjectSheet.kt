@@ -1,5 +1,7 @@
 package dev.graft.app.ai.ui.components
 
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +51,7 @@ fun NewProjectSheet(onCreate: (String, ProjectTemplate) -> Unit, onDismiss: () -
         ) {
             Text("New project", style = MaterialTheme.typography.titleLarge)
 
-            OutlinedTextField(
+            GlassTextField(
                 value = name, onValueChange = { name = it.take(60) },
                 label = { Text("Project name") }, placeholder = { Text(selected.title) },
                 singleLine = true, modifier = Modifier.fillMaxWidth()
@@ -91,7 +93,7 @@ fun NewProjectSheet(onCreate: (String, ProjectTemplate) -> Unit, onDismiss: () -
                 }
             }
 
-            Button(onClick = { onCreate(effectiveName, selected) }, modifier = Modifier.fillMaxWidth()) {
+            LiquidButton(onClick = { onCreate(effectiveName, selected) }, modifier = Modifier.fillMaxWidth()) {
                 Text("Create project")
             }
         }

@@ -1,5 +1,6 @@
 package dev.graft.app.ai.ui.screens
 
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -204,7 +205,7 @@ fun SettingsScreen(
             Group {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Standing rules for every chat. A project can add its own in NEXUS.md at its root.", style = RowHint, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedTextField(
+                    GlassTextField(
                         value = instructions, onValueChange = { instructions = it.take(4000) },
                         textStyle = MaterialTheme.typography.bodyMedium,
                         placeholder = { Text("e.g. Prefer small focused files.", style = MaterialTheme.typography.bodyMedium) },
@@ -242,7 +243,7 @@ fun SettingsScreen(
                         value = temperature, onValueChange = { temperature = it }, valueRange = 0f..1f,
                         onValueChangeFinished = { onSaveGeneration(temperature, maxTokens.toIntOrNull() ?: 16384) }
                     )
-                    OutlinedTextField(
+                    GlassTextField(
                         maxTokens, { maxTokens = it.filter(Char::isDigit); onSaveGeneration(temperature, it.filter(Char::isDigit).toIntOrNull() ?: 16384) },
                         textStyle = MaterialTheme.typography.bodyMedium,
                         label = { Text("Max output tokens", style = MaterialTheme.typography.labelMedium) },

@@ -1,5 +1,8 @@
 package dev.graft.app.ai.ui.components
 
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -105,13 +108,13 @@ fun ProviderEditorSheet(
                 }
             }
 
-            OutlinedTextField(name, { name = it }, label = { Text("Provider name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(
+            GlassTextField(name, { name = it }, label = { Text("Provider name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            GlassTextField(
                 baseUrl, { baseUrl = it }, label = { Text("API base URL") }, placeholder = { Text("https://…/v1") },
                 supportingText = { Text("OpenAI-compatible endpoint, without /chat/completions") },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            GlassTextField(
                 apiKey, { apiKey = it },
                 label = { Text(if (editing != null) "API key (leave blank to keep)" else "API key") },
                 supportingText = { Text("Stored encrypted on this device. Local servers need none.") },
@@ -135,11 +138,11 @@ fun ProviderEditorSheet(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(manual, { manual = it }, label = { Text("Add a model by id") }, singleLine = true, modifier = Modifier.weight(1f))
-                Button(onClick = { addModel(manual); manual = "" }, enabled = manual.isNotBlank()) { Icon(Icons.Default.Add, "Add") }
+                GlassTextField(manual, { manual = it }, label = { Text("Add a model by id") }, singleLine = true, modifier = Modifier.weight(1f))
+                LiquidButton(onClick = { addModel(manual); manual = "" }, enabled = manual.isNotBlank()) { Icon(Icons.Default.Add, "Add") }
             }
 
-            OutlinedButton(onClick = { onFetchModels(baseUrl, apiKey) }, enabled = !discovering && baseUrl.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+            LiquidOutlinedButton(onClick = { onFetchModels(baseUrl, apiKey) }, enabled = !discovering && baseUrl.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
                 if (discovering) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                 else Icon(Icons.Default.CloudDownload, null, modifier = Modifier.size(18.dp))
                 Text(if (discovering) "  Fetching models…" else "  Fetch available models")
@@ -149,7 +152,7 @@ fun ProviderEditorSheet(
                 Text("✓ Connected · key accepted · ${latencyMs} ms", style = MaterialTheme.typography.labelSmall, color = dev.graft.app.ai.ui.theme.SuccessGreen)
             }
             if (discovered.isNotEmpty()) {
-                OutlinedTextField(filter, { filter = it }, label = { Text("Filter ${discovered.size} models") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                GlassTextField(filter, { filter = it }, label = { Text("Filter ${discovered.size} models") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 val shown = discovered.filter { filter.isBlank() || it.id.contains(filter, true) || it.label.contains(filter, true) }.take(80)
                 Text("Tap to add", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -172,7 +175,7 @@ fun ProviderEditorSheet(
                 }
             }
 
-            Button(onClick = { onSave(name, baseUrl, apiKey, enabled, models.toList()) }, enabled = baseUrl.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+            LiquidButton(onClick = { onSave(name, baseUrl, apiKey, enabled, models.toList()) }, enabled = baseUrl.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
                 Text(if (editing == null) "Save provider" else "Save changes")
             }
         }

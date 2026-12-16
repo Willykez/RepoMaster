@@ -1,5 +1,9 @@
 package dev.graft.app.ai.ui.components
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,16 +71,16 @@ fun ModelPickerSheet(
             Text("Choose a model", style = MaterialTheme.typography.titleLarge)
             Text("Switching keeps this conversation, project and tool history.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (usable.sumOf { it.enabledModels.size } > 6) {
-                OutlinedTextField(
+                GlassTextField(
                     value = query, onValueChange = { query = it }, singleLine = true, shape = RoundedCornerShape(14.dp),
                     placeholder = { Text("Search models") }, leadingIcon = { Icon(Icons.Default.Search, null) },
-                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, "Clear") } },
+                    trailingIcon = { if (query.isNotEmpty()) GlassIconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, "Clear") } },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
             if (usable.isEmpty()) {
                 Text("No models yet. Add a provider and a model to start chatting.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = onAddProvider, modifier = Modifier.fillMaxWidth()) {
+                LiquidButton(onClick = onAddProvider, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp)); Text("  Add a provider")
                 }
             } else {
@@ -109,10 +113,10 @@ fun ModelPickerSheet(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onManage, modifier = Modifier.weight(1f)) {
+                    LiquidOutlinedButton(onClick = onManage, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Default.Settings, null, modifier = Modifier.size(16.dp)); Text("  Manage")
                     }
-                    OutlinedButton(onClick = onAddProvider, modifier = Modifier.weight(1f)) {
+                    LiquidOutlinedButton(onClick = onAddProvider, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp)); Text("  Add provider")
                     }
                 }

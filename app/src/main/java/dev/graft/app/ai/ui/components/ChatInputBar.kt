@@ -1,5 +1,7 @@
 package dev.graft.app.ai.ui.components
 
+import dev.graft.app.ui.components.glassEdge
+import dev.graft.app.ui.components.glassPanel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -67,10 +69,8 @@ fun ChatInputBar(
         topStrip()
         Surface(
             shape = RoundedCornerShape(22.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
-            shadowElevation = 3.dp,
-            modifier = Modifier.fillMaxWidth()
+            color = androidx.compose.ui.graphics.Color.Transparent,
+            modifier = Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(22.dp), base = MaterialTheme.colorScheme.surface, baseAlpha = 0.97f, sheenAlpha = 0.9f, edge = 1.3f)
         ) {
             Column(Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
                 Box(Modifier.fillMaxWidth().heightIn(min = 40.dp, max = 168.dp)) {
@@ -111,7 +111,7 @@ fun ChatInputBar(
 
 @Composable
 private fun ModelPill(label: String, ready: Boolean, onClick: () -> Unit) {
-    Surface(shape = RoundedCornerShape(14.dp), color = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.clickable(onClick = onClick)) {
+    Surface(shape = RoundedCornerShape(14.dp), color = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.glassEdge(RoundedCornerShape(14.dp)).clickable(onClick = onClick)) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(if (ready) SuccessGreen else MaterialTheme.colorScheme.error))
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)

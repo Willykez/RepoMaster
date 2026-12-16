@@ -1,5 +1,10 @@
 package dev.graft.app.ai.ui.components
 
+import dev.graft.app.ui.components.glassPanel
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidOutlinedButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -138,9 +143,9 @@ private fun ToolLine(chip: ToolChip, modifier: Modifier) {
         ToolStatus.ERROR -> ErrorRed
     }
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        color = androidx.compose.ui.graphics.Color.Transparent,
         shape = RoundedCornerShape(10.dp),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().glassPanel(RoundedCornerShape(10.dp), base = MaterialTheme.colorScheme.surfaceVariant, baseAlpha = 0.85f, sheenAlpha = 0.6f, edge = 0.9f)
     ) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
             Row(
@@ -226,12 +231,12 @@ private fun QuestionCard(chip: ToolChip, modifier: Modifier, onAnswer: (String) 
                             Text(option, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
                         }
                     }
-                    OutlinedTextField(
+                    GlassTextField(
                         value = custom, onValueChange = { custom = it },
                         placeholder = { Text(if (chip.options.isEmpty()) "Type your answer" else "Or type your own answer") },
                         singleLine = true, shape = RoundedCornerShape(12.dp),
                         trailingIcon = {
-                            IconButton(onClick = { onAnswer(custom) }, enabled = custom.isNotBlank()) {
+                            GlassIconButton(onClick = { onAnswer(custom) }, enabled = custom.isNotBlank()) {
                                 Icon(Icons.AutoMirrored.Filled.Send, "Send answer")
                             }
                         },
@@ -296,19 +301,19 @@ private fun PlanCard(chip: ToolChip, modifier: Modifier, onAnswer: (String) -> U
             }
             when {
                 waiting && rejecting -> {
-                    OutlinedTextField(
+                    GlassTextField(
                         value = feedback, onValueChange = { feedback = it },
                         placeholder = { Text("What should change?") }, shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { rejecting = false }) { Text("Back") }
-                        Button(onClick = { onAnswer("Rejected. " + feedback.trim().ifBlank { "Please propose a different plan." }) }, enabled = true) { Text("Send feedback") }
+                        LiquidOutlinedButton(onClick = { rejecting = false }) { Text("Back") }
+                        LiquidButton(onClick = { onAnswer("Rejected. " + feedback.trim().ifBlank { "Please propose a different plan." }) }, enabled = true) { Text("Send feedback") }
                     }
                 }
                 waiting -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { rejecting = true }, modifier = Modifier.weight(1f)) { Text("Reject") }
-                    Button(onClick = { onAnswer("approved") }, modifier = Modifier.weight(1f)) { Text("Approve & apply") }
+                    LiquidOutlinedButton(onClick = { rejecting = true }, modifier = Modifier.weight(1f)) { Text("Reject") }
+                    LiquidButton(onClick = { onAnswer("approved") }, modifier = Modifier.weight(1f)) { Text("Approve & apply") }
                 }
                 approved -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(Icons.Default.Check, null, tint = SuccessGreen, modifier = Modifier.size(16.dp))
@@ -345,9 +350,9 @@ fun ExploredGroup(chips: List<ToolChip>, modifier: Modifier = Modifier) {
         if (it.toolName == ToolRegistry.SEARCH_FILES) "\"${it.content.orEmpty()}\"" else it.path.orEmpty().ifBlank { "project" }
     }
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        color = androidx.compose.ui.graphics.Color.Transparent,
         shape = RoundedCornerShape(10.dp),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().glassPanel(RoundedCornerShape(10.dp), base = MaterialTheme.colorScheme.surfaceVariant, baseAlpha = 0.85f, sheenAlpha = 0.6f, edge = 0.9f)
     ) {
         Column {
             Row(

@@ -1,5 +1,7 @@
 package dev.graft.app.ai.ui.screens
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,11 +57,11 @@ fun HistoryScreen(
 
     Column(Modifier.fillMaxSize()) {
         Text("History", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
-        OutlinedTextField(
+        GlassTextField(
             value = query, onValueChange = { query = it },
             placeholder = { Text("Search chats or projects") },
             leadingIcon = { Icon(Icons.Default.Search, null) },
-            trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, "Clear search") } },
+            trailingIcon = { if (query.isNotEmpty()) GlassIconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, "Clear search") } },
             singleLine = true, shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
         )

@@ -1,5 +1,8 @@
 package dev.graft.app.ai.ui.components
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.LiquidButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,16 +71,16 @@ fun HistorySidebarContent(
             }
 
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = onNewChat, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                LiquidButton(onClick = onNewChat, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
                     Text("  New chat", style = MaterialTheme.typography.labelLarge)
                 }
-                OutlinedTextField(
+                GlassTextField(
                     value = query, onValueChange = { query = it },
                     textStyle = MaterialTheme.typography.bodyMedium,
                     placeholder = { Text("Search chats or projects", style = MaterialTheme.typography.bodyMedium) },
                     leadingIcon = { Icon(Icons.Default.Search, null) },
-                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, "Clear search") } },
+                    trailingIcon = { if (query.isNotEmpty()) GlassIconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, "Clear search") } },
                     singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -107,7 +110,7 @@ fun HistorySidebarContent(
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 StatusPill(providerStatusLabel, isProviderReady, Modifier.weight(1f, fill = false))
                 Text("", Modifier.weight(1f))
-                IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "Settings") }
+                GlassIconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "Settings") }
             }
         }
     }

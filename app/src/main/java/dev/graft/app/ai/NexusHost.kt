@@ -1,5 +1,6 @@
 package dev.graft.app.ai
 
+import dev.graft.app.ui.components.GlassIconButton
 import androidx.compose.material.icons.filled.Close
 import android.app.Activity
 import android.os.Bundle
@@ -217,7 +218,7 @@ fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
                         }
                     },
                     navigationIcon = {
-                        IconButton(onClick = onExit) {
+                        GlassIconButton(onClick = onExit) {
                             Icon(Icons.Default.Close, contentDescription = "Back to repository")
                         }
                     },
@@ -238,7 +239,7 @@ fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
                                 )
                             } ?: AssistChip(onClick = viewModel::openProviderPicker, label = { Text("Add model") })
                             if (state.messages.isNotEmpty()) {
-                                IconButton(onClick = {
+                                GlassIconButton(onClick = {
                                     val markdown = dev.graft.app.ai.data.ChatExport.toMarkdown(state.messages, state.activeProject?.name)
                                     val send = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
@@ -248,7 +249,7 @@ fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
                                     context.startActivity(Intent.createChooser(send, "Share conversation"))
                                 }) { Icon(Icons.Default.Share, contentDescription = "Share conversation") }
                             }
-                            IconButton(onClick = { viewModel.newChat() }) {
+                            GlassIconButton(onClick = { viewModel.newChat() }) {
                                 Icon(Icons.Default.Add, contentDescription = "New chat")
                             }
                         }

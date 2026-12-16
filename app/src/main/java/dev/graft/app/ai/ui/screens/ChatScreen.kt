@@ -1,5 +1,8 @@
 package dev.graft.app.ai.ui.screens
 
+import dev.graft.app.ui.components.GlassTextField
+import dev.graft.app.ui.components.glassEdge
+import dev.graft.app.ui.components.glassPanel
 import androidx.compose.foundation.BorderStroke
 import dev.graft.app.ai.ui.components.SlashCommand
 import dev.graft.app.ai.ui.components.SLASH_COMMANDS
@@ -217,10 +220,9 @@ fun ChatScreen(
                 if (!atBottom && !follow) {
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                        shadowElevation = 4.dp,
+                        color = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier
+                            .glassPanel(CircleShape, base = MaterialTheme.colorScheme.surfaceVariant, baseAlpha = 0.95f, sheenAlpha = 0.85f, edge = 1.3f)
                             .align(Alignment.BottomCenter)
                             .padding(bottom = 12.dp)
                             .size(38.dp)
@@ -294,7 +296,7 @@ fun ChatScreen(
             title = { Text("Edit & resend") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    androidx.compose.material3.OutlinedTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth())
+                    androidx.compose.material3.GlassTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth())
                     Text(
                         "Everything after this message is removed from the chat. Files already written stay as they are.",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -340,9 +342,8 @@ private fun QuickChipsRow(onPick: (String) -> Unit) {
         for (chip in QUICK_CHIPS) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.clickable { onPick(chip.prompt) }
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                modifier = Modifier.glassPanel(RoundedCornerShape(20.dp), base = MaterialTheme.colorScheme.surface, baseAlpha = 0.95f, sheenAlpha = 0.8f, edge = 1.1f).clickable { onPick(chip.prompt) }
             ) {
                 Text(
                     chip.label,
@@ -357,9 +358,9 @@ private fun QuickChipsRow(onPick: (String) -> Unit) {
 @Composable
 private fun ProjectChip(name: String, isAttached: Boolean, onClick: () -> Unit) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = androidx.compose.ui.graphics.Color.Transparent,
         shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.clickable(onClick = onClick)
+        modifier = Modifier.glassPanel(RoundedCornerShape(20.dp), base = MaterialTheme.colorScheme.surfaceVariant, baseAlpha = 0.95f, sheenAlpha = 0.85f, edge = 1.2f).clickable(onClick = onClick)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -408,9 +409,8 @@ private fun EmptyChatHint(modifier: Modifier = Modifier, onSuggestionSelected: (
 private fun HeroCard(suggestion: HeroSuggestion, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = Modifier.clickable(onClick = onClick)
+        color = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.glassPanel(RoundedCornerShape(14.dp), base = MaterialTheme.colorScheme.surface, baseAlpha = 0.95f, sheenAlpha = 0.8f, edge = 1.2f).clickable(onClick = onClick)
     ) {
         Column(Modifier.padding(16.dp)) {
             Icon(suggestion.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 8.dp))

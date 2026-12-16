@@ -1,5 +1,7 @@
 package dev.graft.app.ai.ui.components
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -89,10 +91,10 @@ fun ProjectExplorer(
     }
 
     Column(modifier) {
-        OutlinedTextField(
+        GlassTextField(
             value = query, onValueChange = { query = it }, singleLine = true, shape = RoundedCornerShape(14.dp),
             placeholder = { Text("Search files in $projectName") }, leadingIcon = { Icon(Icons.Default.Search, null) },
-            trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, "Clear search") } },
+            trailingIcon = { if (query.isNotEmpty()) GlassIconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, "Clear search") } },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
         )
 

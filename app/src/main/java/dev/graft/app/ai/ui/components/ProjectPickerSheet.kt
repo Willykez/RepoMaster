@@ -1,5 +1,7 @@
 package dev.graft.app.ai.ui.components
 
+import dev.graft.app.ui.components.GlassIconButton
+import dev.graft.app.ui.components.GlassTextField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -75,7 +77,7 @@ fun ProjectPickerSheet(
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             Text("Switch project", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp))
 
-            OutlinedTextField(
+            GlassTextField(
                 value = query,
                 onValueChange = { query = it },
                 placeholder = { Text("Search projects") },
@@ -132,7 +134,7 @@ fun ProjectPickerSheet(
             onDismissRequest = { showCreateDialog = false },
             title = { Text("New sandbox project") },
             text = {
-                OutlinedTextField(
+                GlassTextField(
                     value = newProjectName,
                     onValueChange = { newProjectName = it },
                     placeholder = { Text("Project name") },
@@ -154,7 +156,7 @@ fun ProjectPickerSheet(
         AlertDialog(
             onDismissRequest = { renameTarget = null },
             title = { Text("Rename project") },
-            text = { OutlinedTextField(value = renameText, onValueChange = { renameText = it }, singleLine = true) },
+            text = { GlassTextField(value = renameText, onValueChange = { renameText = it }, singleLine = true) },
             confirmButton = { TextButton(onClick = { onRename(project, renameText); renameTarget = null }) { Text("Rename") } },
             dismissButton = { TextButton(onClick = { renameTarget = null }) { Text("Cancel") } }
         )
@@ -213,7 +215,7 @@ private fun ProjectRow(
             )
         }
         Box {
-            IconButton(onClick = { menuOpen = true }) {
+            GlassIconButton(onClick = { menuOpen = true }) {
                 Icon(Icons.Default.MoreVert, contentDescription = "Project actions", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
