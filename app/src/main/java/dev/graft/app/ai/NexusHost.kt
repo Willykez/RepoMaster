@@ -1,5 +1,7 @@
 package dev.graft.app.ai
 
+import com.styropyr0.prismal.sources.rememberPrismalGlassLayer
+import com.styropyr0.prismal.sources.prismalGlassLayer
 import dev.graft.app.ui.components.GlassIconButton
 import androidx.compose.material.icons.filled.Close
 import android.app.Activity
@@ -177,6 +179,7 @@ fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
     val isProviderReady = activeProfile != null && (activeProfile.apiKey.isNotBlank() || SettingsStore.isKeylessLocal(activeProfile.baseUrl))
 
     run {
+        val barBackdrop = rememberPrismalGlassLayer()
         Scaffold(
             modifier = Modifier.imePadding(), // keeps the chat input bar (and message list) above the keyboard
             snackbarHost = {
@@ -261,11 +264,19 @@ fun NexusForgeApp(viewModel: AppViewModel, onExit: () -> Unit = {}) {
                     tabs = tabs.map { (tab, icon) -> icon to tab.label },
                     selectedIndex = tabs.indexOfFirst { it.first == state.currentTab }.coerceAtLeast(0),
                     badges = emptyList(),
+                    backdrop = barBackdrop,
                     onSelect = { viewModel.selectTab(tabs[it].first) },
                 )
             }
         ) { padding ->
-            Row(Modifier.padding(padding).fillMaxSize()) {
+            // Recorded so the glass bar has something to refract, including the area behind it.
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .prismalGlassLayer(barBackdrop)
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(padding),
+            ) {
                 if (isWide) {
                     NavigationRail(containerColor = MaterialTheme.colorScheme.background) {
                         tabs.forEach { (tab, icon) ->

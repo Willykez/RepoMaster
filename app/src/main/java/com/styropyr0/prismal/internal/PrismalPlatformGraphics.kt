@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asAndroidColorFilter
 import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.nativePaint
 import com.styropyr0.prismal.PrismalShader
 import com.styropyr0.prismal.asPrismalShaderHost
 
@@ -55,11 +54,11 @@ internal fun ColorFilterEffect(
 }
 
 internal fun Paint.blur(radius: Float) {
-    nativePaint.maskFilter =
+    asFrameworkPaint().maskFilter =
         if (radius > 0f) BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL)
         else null
 }
 
 internal fun Paint.setAGSLShader(runtimeShader: PrismalShader?) {
-    nativePaint.shader = runtimeShader?.asPrismalShaderHost()
+    asFrameworkPaint().shader = runtimeShader?.asPrismalShaderHost()
 }

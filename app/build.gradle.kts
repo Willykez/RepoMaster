@@ -8,6 +8,9 @@ plugins {
 kotlin {
   compilerOptions {
     freeCompilerArgs.add("-opt-in=androidx.compose.material3.ExperimentalMaterial3Api")
+    // Required by the Prismal liquid glass sources.
+    freeCompilerArgs.add("-Xcontext-parameters")
+    freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")
   }
 }
 
