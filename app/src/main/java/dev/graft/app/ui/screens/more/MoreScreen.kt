@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.more
 
+import dev.graft.app.ui.components.LocalBarInset
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -142,7 +143,7 @@ fun MoreScreen(
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + LocalBarInset.current),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize().padding(pad),

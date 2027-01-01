@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.changes
 
+import dev.graft.app.ui.components.LocalBarInset
 import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.glassPanel
 import androidx.compose.ui.text.style.TextOverflow
@@ -150,7 +151,7 @@ fun ChangesScreen(
             onRefresh = vm::refresh,
             modifier = Modifier.fillMaxSize().padding(pad),
         ) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(bottom = LocalBarInset.current)) {
             QuietNotice(state.message, state.isError, vm::dismissMessage)
 
             AnimatedVisibility(

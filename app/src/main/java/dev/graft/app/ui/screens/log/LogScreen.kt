@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.log
 
+import dev.graft.app.ui.components.LocalBarInset
 import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import androidx.compose.foundation.Canvas
@@ -163,7 +164,7 @@ fun LogScreen(repoId: Long, onBack: () -> Unit, onOpenDiff: (Long, String) -> Un
                 }
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp + LocalBarInset.current), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 itemsIndexed(state.commits, key = { _, c -> c.sha }) { index, c ->
                     CommitRow(
                         c,

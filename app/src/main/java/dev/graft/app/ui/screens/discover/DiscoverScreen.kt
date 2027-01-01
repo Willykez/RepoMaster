@@ -1,5 +1,9 @@
 package dev.graft.app.ui.screens.discover
 
+import dev.graft.app.ui.components.LiquidSwitch
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import dev.graft.app.ui.components.LocalBarInset
 import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.LiquidOutlinedButton
@@ -56,13 +60,15 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
             )
         },
         floatingActionButton = {
+            Box(Modifier.padding(bottom = LocalBarInset.current)) {
             ExtendedFloatingActionButton(
                 onClick = { showCreateDialog = true },
                 icon = { Icon(Icons.Filled.Add, null) }, text = { Text("New repo") },
                 containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary,
             )
+            }
         },
-        snackbarHost = { SnackbarHost(snack) },
+        snackbarHost = { SnackbarHost(snack, Modifier.padding(bottom = LocalBarInset.current)) },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(12.dp)) {
 
@@ -141,7 +147,7 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, vm: DiscoverViewModel = viewMod
                 state.results.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text("No repos found", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 80.dp)) {
+                else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 80.dp + LocalBarInset.current)) {
                     items(state.results, key = { it.fullName }) { repo ->
                         DiscoverRepoCard(
                             repo = repo,
@@ -209,12 +215,12 @@ private fun CreateRepoDialog(
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text("Private repo", modifier = Modifier.weight(1f))
-                    Switch(checked = isPrivate, onCheckedChange = { isPrivate = it })
+                    LiquidSwitch(checked = isPrivate, onCheckedChange = { isPrivate = it })
                 }
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text("Clone locally after creating", modifier = Modifier.weight(1f))
-                    Switch(checked = autoClone, onCheckedChange = { autoClone = it })
+                    LiquidSwitch(checked = autoClone, onCheckedChange = { autoClone = it })
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(

@@ -1,5 +1,8 @@
 package dev.graft.app.ui.screens.explorer
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import dev.graft.app.ui.components.LocalBarInset
 import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.GlassIconButton
 import dev.graft.app.ui.components.GlassMenu
@@ -730,6 +733,7 @@ fun FileExplorerScreen(
             }
         },
         floatingActionButton = {
+            Box(Modifier.padding(bottom = LocalBarInset.current)) {
             if (!selectionMode) {
                 FileExplorerFab(
                     expanded = fabExpanded,
@@ -740,8 +744,9 @@ fun FileExplorerScreen(
                     onImportFolder = { fabExpanded = false; createTargetPath = ""; importFolderLauncher.launch(null) },
                 )
             }
+            }
         },
-        snackbarHost = { SnackbarHost(snack) { d -> Snackbar(d) } },
+        snackbarHost = { SnackbarHost(snack, Modifier.padding(bottom = LocalBarInset.current)) { d -> Snackbar(d) } },
     ) { pad ->
         Box(
             Modifier.fillMaxSize().let {
@@ -779,7 +784,7 @@ fun FileExplorerScreen(
                 )
                 LazyColumn(
                     // Side margins make each row a card floating inside the page, as in the original.
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 96.dp + LocalBarInset.current),
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 ) {
                     items(state.visibleRows, key = { it.node.relativePath }) { row ->

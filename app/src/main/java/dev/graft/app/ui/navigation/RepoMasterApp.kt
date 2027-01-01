@@ -1,5 +1,11 @@
 package dev.graft.app.ui.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.runtime.CompositionLocalProvider
+import com.styropyr0.prismal.PrismalBackdrop
+import com.styropyr0.prismal.sources.prismalGlassLayer
+import com.styropyr0.prismal.sources.rememberPrismalGlassLayer
+import dev.graft.app.ui.components.LocalBarInset
 import dev.graft.app.ui.components.SheetBlur
 import androidx.compose.ui.draw.blur
 import androidx.compose.animation.core.animateDpAsState
@@ -100,6 +106,11 @@ fun GraftApp() {
         }
     }
 
+    // The screens are recorded into this layer, and the bar refracts it.
+    val backdrop = rememberPrismalGlassLayer()
+    val surface = MaterialTheme.colorScheme.surface
+    val hasBar = homeTab != null || (repoTab != null && currentRepoId != null)
+
     Scaffold(
         // Inner screens each own a Scaffold and handle the status bar themselves; the shell only
         // reserves room for its bar. Without this, system-bar insets get applied twice.
@@ -112,8 +123,9 @@ fun GraftApp() {
                     TransferBanner(tasks = transfers, onClick = { nav.navigate(Routes.TRANSFERS) { launchSingleTop = true } })
                 }
                 when {
-                    homeTab != null -> HomeBar(selected = homeTab, onSelect = { nav.navigateHomeTab(it) })
+                    homeTab != null -> HomeBar(backdrop, selected = homeTab, onSelect = { nav.navigateHomeTab(it) })
                     repoTab != null && currentRepoId != null -> RepoBar(
+                        backdrop = backdrop,
                         repoId = currentRepoId,
                         selected = repoTab,
                         onSelect = { nav.navigateRepoTab(currentRepoId, it) },
@@ -122,30 +134,43 @@ fun GraftApp() {
             }
         },
     ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)) {
-            AppNavHost(nav)
+        // With a bar showing, screens run underneath it; otherwise they stop above the banner/insets.
+        val bottom = innerPadding.calculateBottomPadding()
+        Box(
+            Modifier
+                .fillMaxSize()
+                .prismalGlassLayer(backdrop)
+                .background(surface)
+                .padding(bottom = if (hasBar) 0.dp else bottom)
+                .consumeWindowInsets(innerPadding),
+        ) {
+            CompositionLocalProvider(LocalBarInset provides if (hasBar) bottom else 0.dp) {
+                AppNavHost(nav)
+            }
         }
     }
 }
 
 @Composable
-private fun HomeBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
+private fun HomeBar(backdrop: PrismalBackdrop, selected: HomeTab, onSelect: (HomeTab) -> Unit) {
     val tabs = HomeTab.entries
     LiquidTabBar(
         tabs = tabs.map { it.icon to it.label },
         selectedIndex = tabs.indexOf(selected),
         badges = emptyList(),
+        backdrop = backdrop,
         onSelect = { onSelect(tabs[it]) },
     )
 }
 
 @Composable
-private fun RepoBar(repoId: Long, selected: RepoTab, onSelect: (RepoTab) -> Unit) {
+private fun RepoBar(backdrop: PrismalBackdrop, repoId: Long, selected: RepoTab, onSelect: (RepoTab) -> Unit) {
     val counts by RepoStatusStore.changeCounts.collectAsState()
     val tabs = RepoTab.entries
     LiquidTabBar(
         tabs = tabs.map { it.icon to it.label },
         selectedIndex = tabs.indexOf(selected),
+        backdrop = backdrop,
         badges = tabs.map { if (it == RepoTab.CHANGES) counts[repoId] ?: 0 else 0 },
         onSelect = { onSelect(tabs[it]) },
     )

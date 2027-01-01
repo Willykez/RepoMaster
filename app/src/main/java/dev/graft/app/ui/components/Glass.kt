@@ -38,16 +38,13 @@ fun Modifier.glassEdge(shape: Shape, strength: Float = 1f): Modifier {
     return border(1.dp, Brush.verticalGradient(listOf(c.copy(0.22f * strength), c.copy(0.05f * strength))), shape)
 }
 
-/** Springs to a slightly smaller size while pressed. Observes touches without consuming them. */
-fun Modifier.pressScale(pressedScale: Float = 0.97f): Modifier = composed {
+/** Squashes like a droplet while pressed and wobbles back. Observes touches without consuming them. */
+fun Modifier.pressScale(pressedScale: Float = 0.95f): Modifier = composed {
     var pressed by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(
-        if (pressed) pressedScale else 1f,
-        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-        label = "pressScale",
-    )
+    val x by animateFloatAsState(if (pressed) (1f + pressedScale) / 2f else 1f, spring(0.38f, 500f), label = "pressX")
+    val y by animateFloatAsState(if (pressed) pressedScale - 0.02f else 1f, spring(0.32f, 380f), label = "pressY")
     this
-        .graphicsLayer { scaleX = scale; scaleY = scale }
+        .graphicsLayer { scaleX = x; scaleY = y }
         .pointerInput(Unit) {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)

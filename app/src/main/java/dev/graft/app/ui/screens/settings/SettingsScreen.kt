@@ -1,5 +1,8 @@
 package dev.graft.app.ui.screens.settings
 
+import dev.graft.app.ui.components.LiquidSlider
+import dev.graft.app.ui.components.LiquidSwitch
+import dev.graft.app.ui.components.LocalBarInset
 import dev.graft.app.ui.components.GlassStyle
 import dev.graft.app.ui.components.GlassTextField
 import dev.graft.app.ui.components.GlassAlertDialog
@@ -74,10 +77,10 @@ fun SettingsScreen(
         topBar = {
             dev.graft.app.ui.components.ScreenTopBar(title = "Settings", onBack = onBack)
         },
-        snackbarHost = { SnackbarHost(snack) },
+        snackbarHost = { SnackbarHost(snack, Modifier.padding(bottom = LocalBarInset.current)) },
     ) { pad ->
         Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp).padding(bottom = LocalBarInset.current),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             GroupedListSection("Accounts") {
@@ -122,7 +125,7 @@ fun SettingsScreen(
                         title = "Background sync",
                         subtitle = if (state.backgroundSyncEnabled) "Checking every ${formatInterval(state.intervalMinutes)}" else "Off",
                         trailing = {
-                            Switch(
+                            LiquidSwitch(
                                 checked = state.backgroundSyncEnabled,
                                 onCheckedChange = { enabled ->
                                     vm.setBackgroundSyncEnabled(enabled)
@@ -380,11 +383,10 @@ private fun SyncIntervalDialog(currentMinutes: Long, onSave: (Long) -> Unit, onD
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
                 Spacer(Modifier.height(12.dp))
-                Slider(
+                LiquidSlider(
                     value = minutes.toFloat(),
-                    onValueChange = { minutes = it.toLong() },
+                    onValueChange = { minutes = Math.round(it).toLong() },
                     valueRange = SyncPrefs.MIN_INTERVAL_MINUTES.toFloat()..SyncPrefs.MAX_INTERVAL_MINUTES.toFloat(),
-                    steps = (SyncPrefs.MAX_INTERVAL_MINUTES - SyncPrefs.MIN_INTERVAL_MINUTES - 1).toInt(),
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(formatInterval(SyncPrefs.MIN_INTERVAL_MINUTES), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -531,7 +533,7 @@ private fun AppearanceSheetContent(context: android.content.Context) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Switch(checked = dynamicColor, onCheckedChange = { AppearancePrefs.setDynamicColor(context, it) })
+                LiquidSwitch(checked = dynamicColor, onCheckedChange = { AppearancePrefs.setDynamicColor(context, it) })
             }
         }
 
@@ -573,7 +575,7 @@ private fun AppearanceSheetContent(context: android.content.Context) {
                 Text("Haptic feedback", style = MaterialTheme.typography.labelLarge)
                 Text("A light tap when switching tabs and pressing buttons", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Switch(checked = GlassStyle.haptics, onCheckedChange = { GlassStyle.setHaptics(context, it) })
+            LiquidSwitch(checked = GlassStyle.haptics, onCheckedChange = { GlassStyle.setHaptics(context, it) })
         }
 
         Spacer(Modifier.height(20.dp))

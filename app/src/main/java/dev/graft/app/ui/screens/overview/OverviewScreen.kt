@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.overview
 
+import dev.graft.app.ui.components.LocalBarInset
 import dev.graft.app.ui.components.LiquidTonalButton
 import dev.graft.app.ui.components.LiquidButton
 import androidx.compose.foundation.layout.Arrangement
@@ -134,7 +135,7 @@ fun OverviewScreen(
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp + LocalBarInset.current),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (state.message != null) item(key = "notice") {

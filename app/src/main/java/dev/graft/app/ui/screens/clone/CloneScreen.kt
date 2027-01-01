@@ -1,5 +1,6 @@
 package dev.graft.app.ui.screens.clone
 
+import dev.graft.app.ui.components.LiquidSwitch
 import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.LiquidButton
 import dev.graft.app.ui.components.GlassTextField
@@ -209,7 +210,7 @@ fun AddRepoSheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Switch(checked = state.shallow, onCheckedChange = viewModel::onShallowChanged)
+                    LiquidSwitch(checked = state.shallow, onCheckedChange = viewModel::onShallowChanged)
                 }
             }
 
@@ -227,7 +228,7 @@ fun AddRepoSheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Switch(checked = state.createInitialCommit, onCheckedChange = viewModel::onInitialCommitChanged)
+                    LiquidSwitch(checked = state.createInitialCommit, onCheckedChange = viewModel::onInitialCommitChanged)
                 }
             }
 

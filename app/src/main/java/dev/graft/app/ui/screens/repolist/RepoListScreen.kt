@@ -1,5 +1,8 @@
 package dev.graft.app.ui.screens.repolist
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import dev.graft.app.ui.components.LocalBarInset
 import dev.graft.app.ui.components.ModernCircularProgress
 import dev.graft.app.ui.components.LiquidOutlinedButton
 import dev.graft.app.ui.components.LiquidButton
@@ -199,6 +202,7 @@ fun RepoListScreen(
             )
         },
         floatingActionButton = {
+            Box(Modifier.padding(bottom = LocalBarInset.current)) {
             RepoListFab(
                 expanded = fabExpanded,
                 onToggle = { fabExpanded = !fabExpanded },
@@ -206,6 +210,7 @@ fun RepoListScreen(
                 onDiscoverGitHub = { fabExpanded = false; onOpenDiscover() },
                 onScanLocal = { fabExpanded = false; vm.scanForLocalRepos() },
             )
+            }
         },
     ) { pad ->
         // Tapping anywhere on the list while the FAB menu is open collapses it first,
@@ -244,7 +249,7 @@ fun RepoListScreen(
                     }
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp + LocalBarInset.current),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxSize(),
                     ) {

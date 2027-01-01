@@ -1,5 +1,9 @@
 package dev.graft.app.ui.navigation
 
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -40,8 +44,6 @@ import dev.graft.app.ui.screens.tags.TagsScreen
 import dev.graft.app.ui.screens.transfers.TransfersScreen
 import java.net.URLDecoder
 
-private const val SLIDE_MS = 240
-private const val FADE_MS = 160
 
 private val repoIdArg = navArgument(Routes.ARG_REPO_ID) { type = NavType.LongType }
 private val pathArg = navArgument(Routes.ARG_PATH) { type = NavType.StringType }
@@ -84,26 +86,32 @@ private fun NavHostController.leaveRepo() {
  * commit message and loaded status alive, and leaving the repo discards all of it - so repo A's
  * state can never leak into repo B.
  */
+private val slideSpring = spring(dampingRatio = 0.86f, stiffness = 320f, visibilityThreshold = IntOffset(1, 1))
+
 @Composable
 fun AppNavHost(nav: NavHostController) {
     NavHost(
         navController = nav,
         startDestination = Routes.REPOS,
+        // Springy, layered motion: the new page glides over while the old one recedes.
         enterTransition = {
-            if (isTabSwitch()) fadeIn(tween(FADE_MS))
-            else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(SLIDE_MS))
+            if (isTabSwitch()) fadeIn(tween(220)) + scaleIn(spring(0.8f, 380f), initialScale = 0.94f)
+            else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, slideSpring)
         },
         exitTransition = {
-            if (isTabSwitch()) fadeOut(tween(FADE_MS))
-            else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(SLIDE_MS))
+            if (isTabSwitch()) fadeOut(tween(120))
+            else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, slideSpring) { it / 4 } +
+                fadeOut(tween(300), targetAlpha = 0.5f)
         },
         popEnterTransition = {
-            if (isTabSwitch()) fadeIn(tween(FADE_MS))
-            else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(SLIDE_MS))
+            if (isTabSwitch()) fadeIn(tween(220)) + scaleIn(spring(0.8f, 380f), initialScale = 0.94f)
+            else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, slideSpring) { it / 4 } +
+                fadeIn(tween(300), initialAlpha = 0.5f)
         },
         popExitTransition = {
-            if (isTabSwitch()) fadeOut(tween(FADE_MS))
-            else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(SLIDE_MS))
+            if (isTabSwitch()) fadeOut(tween(120))
+            else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, slideSpring) +
+                scaleOut(tween(300), targetScale = 0.94f)
         },
     ) {
         // ---------------------------------------------------------------- Home scope
